@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SWD392 – Phòng mô phỏng kiến trúc | Architecture Simulation Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f2fb;--panel:#fff;--text:#1b1838;--muted:#625e7e;--line:#e6e2f3;--good:#059669;--bad:#e11d48;--warn:#d97706;
+  --font:"Be Vietnam Pro","Segoe UI",Roboto,Arial,sans-serif}
+body.dark{--bg:#0c0b16;--panel:#15132a;--text:#ecebff;--muted:#a19dc4;--line:#2a2748;--good:#34d399;--bad:#fb7185;--warn:#fbbf24}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);color:var(--text);line-height:1.6;font-size:15px;
+  background:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--muted) 22%,transparent) 1px,transparent 0) 0 0/22px 22px,var(--bg)}
+a{color:inherit}
+button{font-family:var(--font);cursor:pointer}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--c,#7c3aed) 14%,transparent)}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;padding:10px 22px;
+  background:color-mix(in srgb,var(--panel) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{font-weight:900;font-size:18px;padding:4px 12px;border-radius:10px;color:#fff;background:linear-gradient(135deg,#7c3aed,#ec4899);text-decoration:none}
+.toplinks{display:flex;gap:6px;flex-wrap:wrap}
+.toplinks a{font-size:13.5px;font-weight:600;text-decoration:none;padding:6px 12px;border-radius:10px;color:var(--muted)}
+.toplinks a:hover,.toplinks a.on{background:color-mix(in srgb,#7c3aed 12%,transparent);color:#7c3aed}
+.spacer{flex:1}
+.seg{display:inline-flex;background:color-mix(in srgb,#7c3aed 8%,var(--panel));border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:none;background:none;padding:6px 11px;border-radius:9px;font-weight:700;font-size:12.5px;color:var(--muted)}
+.seg button.on{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff}
+.iconbtn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:7px 10px}
+
+/* hero */
+.hero{position:relative;overflow:hidden;margin:26px auto 22px;max-width:1240px;border-radius:28px;padding:42px 44px;color:#fff;
+  background:linear-gradient(135deg,#0f0c29,#1e1350 45%,#2a0f3d);box-shadow:0 30px 60px -30px #6d28d9}
+.hero>*{position:relative;z-index:2}
+.blob{position:absolute;z-index:0;border-radius:50%;filter:blur(50px);opacity:.7;animation:float 14s ease-in-out infinite}
+.b1{width:320px;height:320px;background:#7c3aed;top:-110px;left:-70px}.b2{width:280px;height:280px;background:#ec4899;bottom:-140px;right:10%;animation-delay:-5s}.b3{width:220px;height:220px;background:#06b6d4;top:-60px;right:-50px;animation-delay:-9s}
+@keyframes float{33%{transform:translate(60px,40px) scale(1.15)}66%{transform:translate(-40px,30px) scale(.9)}}
+.hero h1{margin:0 0 8px;font-size:42px;font-weight:900;letter-spacing:-1px;line-height:1.1;
+  background:linear-gradient(90deg,#fff,#c4b5fd,#f9a8d4,#67e8f9,#fff);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:250% 0}}
+.hero p{margin:0;max-width:820px;color:rgba(255,255,255,.85);font-size:16px}
+.hero .en{color:rgba(255,255,255,.6)!important}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.legend span{display:inline-flex;align-items:center;gap:8px;font-size:13px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+
+/* index */
+.index{max-width:1240px;margin:0 auto 26px;display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:10px;padding:0 4px}
+.index a{display:flex;gap:10px;align-items:center;text-decoration:none;padding:12px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);
+  transition:.25s;font-weight:700;font-size:14px}
+.index a:hover{transform:translateY(-4px);box-shadow:0 14px 28px -18px var(--c);border-color:var(--c)}
+.index a b{width:34px;height:34px;flex-shrink:0;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,transparent)}
+.index a small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+
+/* sim card */
+main{max-width:1240px;margin:0 auto;padding:0 4px 80px}
+.sim{position:relative;background:var(--panel);border:1px solid color-mix(in srgb,var(--c) 25%,var(--line));border-radius:26px;margin-bottom:30px;overflow:hidden;
+  box-shadow:0 20px 44px -28px color-mix(in srgb,var(--c) 80%,transparent);scroll-margin-top:70px;opacity:0;transform:translateY(40px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.sim.in{opacity:1;transform:none}
+.sim::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 40%,#fff),var(--c));background-size:200% 100%;animation:slide 6s linear infinite}
+@keyframes slide{to{background-position:200% 0}}
+.simhead{display:flex;gap:16px;align-items:flex-start;padding:28px 30px 10px}
+.simhead .ico{width:56px;height:56px;flex-shrink:0;border-radius:16px;display:grid;place-items:center;font-size:28px;color:#fff;
+  background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#fff));box-shadow:0 10px 20px -8px var(--c)}
+.simhead h2{margin:0;font-size:25px;font-weight:900;letter-spacing:-.4px}
+.simhead h2 .en{font-size:15px;font-weight:600}
+.simhead p{margin:4px 0 0;color:var(--muted)}
+.num{position:absolute;right:18px;top:-20px;font-size:150px;font-weight:900;color:var(--c);opacity:.07;pointer-events:none;letter-spacing:-6px}
+.qa{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.qa span{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c)}
+.simbody{display:grid;grid-template-columns:1fr;gap:18px;padding:10px 30px 30px}
+.simbody>.left{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.simbody>.left>.stage-col{min-width:0}
+.side{display:flex;flex-direction:column;gap:10px}
+.side .log{margin-top:0;min-height:260px;max-height:340px}
+@media(max-width:1000px){.simbody>.left{grid-template-columns:1fr}}
+.stage-wrap{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);
+  background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--c) 9%,transparent),transparent 70%),
+  linear-gradient(color-mix(in srgb,var(--muted) 7%,transparent) 1px,transparent 1px) 0 0/28px 28px,
+  linear-gradient(90deg,color-mix(in srgb,var(--muted) 7%,transparent) 1px,transparent 1px) 0 0/28px 28px,var(--bg)}
+.stage{display:block;width:100%;height:auto}
+.live{position:absolute;top:10px;left:12px;font-size:11px;font-weight:800;letter-spacing:.6px;color:var(--c);display:flex;gap:6px;align-items:center;background:var(--panel);padding:3px 9px;border-radius:99px;border:1px solid var(--line)}
+.live i{width:8px;height:8px;border-radius:50%;background:#ef4444;animation:blink 1.2s infinite}
+.paused .live i{animation:none;background:var(--muted)}
+@keyframes blink{50%{opacity:.25}}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}
+.controls button{border:1px solid color-mix(in srgb,var(--c) 30%,var(--line));background:color-mix(in srgb,var(--c) 7%,var(--panel));color:var(--text);
+  border-radius:12px;padding:8px 13px;font-weight:700;font-size:13px;transition:.2s;text-align:left;line-height:1.3}
+.controls button .en{font-size:11px}
+.controls button:hover{transform:translateY(-2px);box-shadow:0 8px 16px -10px var(--c)}
+.controls button.primary{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 60%,#000));color:#fff;border:none}
+.controls button.primary .en{color:rgba(255,255,255,.75)!important}
+.controls button.danger{border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 8%,var(--panel))}
+.controls button.ok{border-color:color-mix(in srgb,var(--good) 45%,transparent);background:color-mix(in srgb,var(--good) 8%,var(--panel))}
+.controls button.on{outline:3px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.sysctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.sysctl .seg button{padding:4px 9px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.hud div{flex:1;min-width:110px;padding:8px 12px;border-radius:14px;background:color-mix(in srgb,var(--c) 7%,var(--panel));border:1px solid var(--line)}
+.hud b{display:block;font-size:20px;font-weight:900;color:var(--c);font-variant-numeric:tabular-nums}
+.hud span{font-size:11.5px;color:var(--muted)}
+.log{margin-top:8px;border-radius:16px;background:#120f26;color:#e7e5ff;padding:10px 12px;font-size:12.8px;min-height:120px;max-height:210px;overflow:hidden;font-family:var(--font)}
+.log .ln{padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.08);animation:lin .4s ease}
+@keyframes lin{from{opacity:0;transform:translateX(-10px)}}
+.log .t{font-family:"JetBrains Mono",monospace;color:#8b86b8;font-size:11px;margin-right:6px}
+.log .ok{color:#6ee7b7}.log .bad{color:#fda4af}.log .warn{color:#fcd34d}.log .info{color:#c4b5fd}
+.log .en{color:#9a95c6!important}
+
+/* notes */
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.note{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:color-mix(in srgb,var(--c) 3%,var(--panel));transition:.25s}
+.note:hover{border-color:color-mix(in srgb,var(--c) 40%,var(--line))}
+.note h4{margin:0 0 6px;font-size:14px;color:var(--c)}
+.note ul{margin:0;padding-left:18px}.note li{margin:4px 0}
+.note.real{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 12%,var(--panel)),var(--panel));border-color:color-mix(in srgb,var(--c) 35%,var(--line))}
+.note.exam{border-left:5px solid var(--bad)}
+.tip{font-size:12.5px;color:var(--muted);margin-top:6px}
+
+/* bilingual */
+.en{display:block;color:var(--muted);font-style:italic;font-size:.92em}
+body[data-lang="vi"] .en{display:none!important}
+body[data-lang="en"] .vi{display:none!important}
+body[data-lang="en"] .en{display:inline;font-style:normal;color:inherit;font-size:inherit}
+body[data-lang="en"] .log .en{color:inherit!important}
+li .en,.log .en{display:block}
+
+/* SVG */
+.stage text{font-family:var(--font)}
+.zone rect{fill:color-mix(in srgb,var(--zc,#7c3aed) 6%,transparent);stroke:color-mix(in srgb,var(--zc,#7c3aed) 45%,transparent);stroke-dasharray:6 5;stroke-width:1.4}
+.zone text{fill:var(--muted);font-size:12px;font-weight:700}
+.edge{stroke:color-mix(in srgb,var(--muted) 55%,transparent);stroke-width:2;fill:none;transition:opacity .4s}
+.edge.dash{stroke-dasharray:6 6;animation:march 1s linear infinite}
+.edge.bad{stroke:var(--bad);stroke-width:3;stroke-dasharray:8 6;animation:march .6s linear infinite}
+.edge.cut{stroke:var(--bad);stroke-dasharray:3 9;opacity:.6}
+.edge.hidden,.node.hidden{opacity:0;pointer-events:none}
+@keyframes march{to{stroke-dashoffset:-24}}
+.node{transition:opacity .5s}
+.node .ni{transition:transform .35s cubic-bezier(.34,1.56,.64,1);transform-box:fill-box;transform-origin:center}
+.node .nb{fill:var(--panel);stroke:var(--nc,#7c3aed);stroke-width:2;filter:drop-shadow(0 6px 10px rgba(30,20,80,.12))}
+.node .nl{fill:var(--text);font-size:15.5px;font-weight:800}
+.node .ns{fill:var(--muted);font-size:12.5px}
+.node .nic{font-size:20px}
+.node .lbg{fill:var(--line)}.node .lfg{fill:var(--good);transition:width .3s,fill .3s}
+.node.pulse .ni{transform:scale(1.07)}
+.node.pulse .nb{stroke-width:3.5}
+.node.down .nb{stroke:var(--bad);fill:color-mix(in srgb,var(--bad) 10%,var(--panel));stroke-dasharray:6 4}
+.node.down .ni{animation:shake .5s}
+.node .xm{opacity:0;fill:var(--bad);font-size:30px;font-weight:900;transition:.3s}
+.node.down .xm{opacity:1}
+.node.flash .nb{animation:nflash 1.4s ease}
+@keyframes nflash{0%,50%{fill:color-mix(in srgb,#f59e0b 30%,var(--panel));stroke:#f59e0b}}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.k-user{--nc:#64748b}.k-db{--nc:#d97706}.k-cache{--nc:#dc2626}.k-broker{--nc:#0891b2}.k-gw{--nc:#7c3aed}.k-note{--nc:#a3a3c2}
+.k-note .nb{stroke-dasharray:4 4;fill:color-mix(in srgb,var(--muted) 6%,var(--panel));filter:none}
+.k-note .nl{font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:600;fill:var(--muted)}
+.k-l1{--nc:#6366f1}.k-l2{--nc:#8b5cf6}.k-l3{--nc:#a855f7}.k-svc{--nc:var(--c)}.k-ok{--nc:#059669}.k-panel{--nc:#a3a3c2}
+.k-panel .nb{filter:none;fill:color-mix(in srgb,var(--muted) 5%,var(--panel))}
+.bdg rect{fill:var(--bc,#7c3aed)}.bdg text{fill:#fff;font-size:10.5px;font-weight:800}
+.pk{filter:drop-shadow(0 0 6px currentColor)}
+.pkl{font-size:10.5px;font-weight:800;fill:var(--text);paint-order:stroke;stroke:var(--panel);stroke-width:3px}
+.burst{fill:none;stroke:var(--bad);stroke-width:3;animation:burst .7s ease-out forwards}
+@keyframes burst{from{r:4;opacity:1}to{r:34;opacity:0}}
+.ring{fill:none;stroke:var(--good);stroke-width:2;animation:burst .8s ease-out forwards}
+
+.footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+@media(max-width:700px){.hero{padding:28px 22px;border-radius:0;margin-top:0}.hero h1{font-size:30px}.simhead,.simbody{padding-left:16px;padding-right:16px}.toplinks{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.sim{opacity:1;transform:none}}
+</style>
+</head>
+<body data-lang="both">
+<div class="topbar">
+  <a class="brand" href="index.html">SWD392</a>
+  <nav class="toplinks">
+    <a href="index.html">📚 <span>Tổng quan</span></a>
+    <a href="lab.html" class="on">🧪 <span>Phòng mô phỏng</span></a>
+    <a href="systems-3d.html">🌐 <span>Hệ thống lớn 3D</span></a>
+  </nav>
+  <div class="spacer"></div>
+  <div class="seg" id="langSeg" title="Ngôn ngữ / Language">
+    <button data-l="both" class="on">VI + EN</button><button data-l="vi">VI</button><button data-l="en">EN</button>
+  </div>
+  <button class="iconbtn" id="darkBtn" title="Sáng / Tối">🌓</button>
+</div>
+
+<header class="hero">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <h1>🧪 Phòng mô phỏng kiến trúc</h1>
+  <p><span class="vi">Mỗi kiến trúc là một "sân khấu" đang chạy thật: các chấm sáng là request/dữ liệu di chuyển giữa các thành phần. Bấm các nút để <b>gây lỗi, tăng tải, thêm thành phần</b> và xem hệ thống phản ứng. Mỗi mô phỏng có ghi chú song ngữ, ví dụ hệ thống thật và mẹo thi.</span>
+  <span class="en">Every architecture is a live "stage": glowing dots are requests/data moving between components. Use the buttons to <b>inject failures, add load, add components</b> and watch how the system reacts. Each simulation has bilingual notes, real-world examples and exam tips.</span></p>
+  <div class="legend">
+    <span><i style="background:#6366f1"></i><span class="vi">Request đi</span><span class="en">Request</span></span>
+    <span><i style="background:#10b981"></i><span class="vi">Phản hồi thành công</span><span class="en">Success response</span></span>
+    <span><i style="background:#ef4444"></i><span class="vi">Lỗi / bị từ chối</span><span class="en">Error / rejected</span></span>
+    <span><i style="background:#f59e0b"></i><span class="vi">Fallback / bù trừ</span><span class="en">Fallback / compensation</span></span>
+    <span><i style="background:#a855f7"></i><span class="vi">Truy cập dữ liệu / sự kiện</span><span class="en">Data access / event</span></span>
+  </div>
+</header>
+
+<div class="index" id="index"></div>
+<main id="sims"></main>
+<div class="footer"><span class="vi">Mô phỏng mang tính giáo dục, thời gian và số liệu đã được đơn giản hóa.</span><span class="en">Educational simulations; timing and numbers are simplified.</span> · <a href="index.html">← SWD392</a> · <a href="systems-3d.html">🌐 3D →</a></div>
+
+<script>
+/* ================= tiện ích song ngữ ================= */
+const B = (vi, en) => ({ vi, en });
+const bi = (o) => typeof o === "string" ? o : `<span class="vi">${o.vi}</span><span class="en">${o.en}</span>`;
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+
+/* ================= Stage engine ================= */
+class Stage {
+  constructor(root, def) {
+    this.root = root; this.h = def.h || 440;
+    this.svg = el("svg", { viewBox: `0 0 1000 ${this.h}`, class: "stage" });
+    root.querySelector(".stage-wrap").appendChild(this.svg);
+    this.gZ = el("g", {}, this.svg); this.gE = el("g", {}, this.svg); this.gP = el("g", {}, this.svg); this.gN = el("g", {}, this.svg); this.gFx = el("g", {}, this.svg);
+    this.nodes = {}; this.edges = {}; this.packets = []; this.waits = []; this.now = 0;
+    this.speed = 1; this.paused = false; this.visible = false; this.auto = true;
+    this.logEl = root.querySelector(".log");
+    (def.zones || []).forEach((z) => this.zone(z));
+    def.nodes.forEach((n) => this.addNode(n));
+    (def.edges || []).forEach((e) => this.edge(e[0], e[1], e[2] || {}));
+  }
+  zone(z) {
+    const g = el("g", { class: "zone", style: `--zc:${z.color || "#7c3aed"}` }, this.gZ);
+    el("rect", { x: z.x, y: z.y, width: z.w, height: z.h, rx: 18 }, g);
+    const t = el("text", { x: z.x + 14, y: z.y + 20 }, g); t.textContent = z.label;
+  }
+  addNode(n) {
+    const w = n.w || 130, h = n.h || 58; n.w = w; n.h = h;
+    const g = el("g", { class: "node k-" + (n.kind || "svc") + (n.hidden ? " hidden" : ""), transform: `translate(${n.x},${n.y})` }, this.gN);
+    const inner = el("g", { class: "ni" }, g);
+    el("rect", { x: -w / 2, y: -h / 2, width: w, height: h, rx: 14, class: "nb" }, inner);
+    const hasIcon = !!n.icon, tx = hasIcon ? -w / 2 + 40 : 0, anchor = hasIcon ? "start" : "middle";
+    if (hasIcon) { const ic = el("text", { x: -w / 2 + 21, y: 7, class: "nic", "text-anchor": "middle" }, inner); ic.textContent = n.icon; }
+    n.lt = el("text", { x: tx, y: n.sub ? -3 : 5, class: "nl", "text-anchor": anchor }, inner); n.lt.textContent = n.label;
+    n.st = el("text", { x: tx, y: 14, class: "ns", "text-anchor": anchor }, inner); n.st.textContent = n.sub || "";
+    if (n.load) {
+      el("rect", { x: -w / 2 + 10, y: h / 2 - 9, width: w - 20, height: 4, rx: 2, class: "lbg" }, inner);
+      n.lf = el("rect", { x: -w / 2 + 10, y: h / 2 - 9, width: 0, height: 4, rx: 2, class: "lfg" }, inner);
+    }
+    const xm = el("text", { x: w / 2 - 14, y: -h / 2 + 22, class: "xm", "text-anchor": "middle" }, inner); xm.textContent = "✕";
+    n.bg = el("g", { class: "bdg", transform: `translate(${w / 2 - 4},${-h / 2 - 2})`, style: "display:none" }, g);
+    n.br = el("rect", { x: -60, y: -10, width: 64, height: 20, rx: 10 }, n.bg);
+    n.bt = el("text", { x: -28, y: 4, "text-anchor": "middle" }, n.bg);
+    n.g = g; n.down = false; this.nodes[n.id] = n;
+  }
+  edge(a, b, o = {}) {
+    const A = this.nodes[a], C = this.nodes[b];
+    const l = el("line", { x1: A.x, y1: A.y, x2: C.x, y2: C.y, class: "edge" + (o.dash ? " dash" : "") + (o.hidden ? " hidden" : "") }, this.gE);
+    this.edges[a + ">" + b] = l; return l;
+  }
+  E(a, b) { return this.edges[a + ">" + b] || this.edges[b + ">" + a]; }
+  showEdge(a, b, on = true) { const e = this.E(a, b); if (e) e.classList.toggle("hidden", !on); }
+  edgeClass(a, b, cls, on) { const e = this.E(a, b); if (e) e.classList.toggle(cls, on); }
+  show(id, on = true) { this.nodes[id].g.classList.toggle("hidden", !on); this.nodes[id].hidden = !on; }
+  setSub(id, s) { this.nodes[id].sub = s; this.nodes[id].st.textContent = s; }
+  setLabel(id, s) { this.nodes[id].lt.textContent = s; }
+  setDown(id, d) { const n = this.nodes[id]; n.down = d; n.g.classList.toggle("down", d); }
+  setLoad(id, v) {
+    const n = this.nodes[id]; if (!n.lf) return; v = Math.max(0, Math.min(1, v));
+    n.lf.setAttribute("width", (n.w - 20) * v);
+    n.lf.style.fill = v > .85 ? "var(--bad)" : v > .55 ? "var(--warn)" : "var(--good)";
+  }
+  badge(id, text, color) {
+    const n = this.nodes[id];
+    if (!text) { n.bg.style.display = "none"; return; }
+    n.bg.style.display = ""; n.bt.textContent = text;
+    const w = Math.max(40, text.length * 6.6 + 16);
+    n.br.setAttribute("width", w); n.br.setAttribute("x", -w + 4); n.bt.setAttribute("x", -w / 2 + 4);
+    n.bg.style.setProperty("--bc", color || "#7c3aed");
+  }
+  pulse(id) { const n = this.nodes[id]; if (!n) return; n.g.classList.add("pulse"); clearTimeout(n._pt); n._pt = setTimeout(() => n.g.classList.remove("pulse"), 260); }
+  flash(id) { const g = this.nodes[id].g; g.classList.remove("flash"); void g.getBoundingClientRect(); g.classList.add("flash"); }
+  fx(x, y, cls) { const c = el("circle", { cx: x, cy: y, r: 4, class: cls }, this.gFx); setTimeout(() => c.remove(), 900); }
+  send(path, o = {}) {
+    return new Promise((res) => {
+      const pts = path.map((id) => typeof id === "string" ? this.nodes[id] : id);
+      const c = el("circle", { r: o.r || 8, class: "pk", fill: o.color || "#6366f1", style: `color:${o.color || "#6366f1"}` }, this.gP);
+      let lab = null; if (o.label) { lab = el("text", { class: "pkl", "text-anchor": "middle" }, this.gP); lab.textContent = o.label; }
+      const p = { pts, i: 0, d: 0, c, lab, o, res, dwell: 0 };
+      this.place(p, pts[0].x, pts[0].y); this.packets.push(p);
+    });
+  }
+  place(p, x, y) { p.c.setAttribute("cx", x); p.c.setAttribute("cy", y); if (p.lab) { p.lab.setAttribute("x", x); p.lab.setAttribute("y", y - 13); } }
+  kill(p, ok) { p.c.remove(); if (p.lab) p.lab.remove(); this.packets.splice(this.packets.indexOf(p), 1); p.res(ok); }
+  wait(ms) { return new Promise((r) => this.waits.push({ t: ms, r })); }
+  log(m, kind = "") {
+    if (!this.logEl) return;
+    const d = document.createElement("div"); d.className = "ln";
+    const s = (this.now / 1000).toFixed(1).padStart(5, " ");
+    d.innerHTML = `<span class="t">${s}s</span><span class="${kind}">${bi(m)}</span>`;
+    this.logEl.prepend(d); while (this.logEl.children.length > 7) this.logEl.lastChild.remove();
+  }
+  stat(k, v) { const e = this.root.querySelector(`[data-stat="${k}"]`); if (e) e.textContent = v; }
+  loop(fn) { (async () => { for (;;) { if (this.auto) { try { await fn(); } catch (e) { console.error(e); await this.wait(500); } } else await this.wait(300); } })(); }
+  every(ms, fn) { (async () => { for (;;) { await this.wait(typeof ms === "function" ? ms() : ms); if (this.auto) fn(); } })(); }
+  tick(dt) {
+    this.now += dt * 1000 * this.speed;
+    for (const w of [...this.waits]) { w.t -= dt * 1000 * this.speed; if (w.t <= 0) { this.waits.splice(this.waits.indexOf(w), 1); w.r(); } }
+    for (const p of [...this.packets]) {
+      if (p.dwell > 0) { p.dwell -= dt * 1000 * this.speed; continue; }
+      const a = p.pts[p.i], b = p.pts[p.i + 1];
+      const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      p.d += dt * 420 * this.speed * (p.o.speed || 1);
+      if (p.d >= len) {
+        p.i++; p.d = 0; this.place(p, b.x, b.y);
+        if (b.down && !p.o.ignoreDown) { this.fx(b.x, b.y, "burst"); this.kill(p, false); continue; }
+        if (b.id) this.pulse(b.id);
+        if (p.o.onHop) p.o.onHop(b.id, p.i);
+        if (p.i >= p.pts.length - 1) { this.kill(p, true); continue; }
+        p.dwell = p.o.dwell != null ? p.o.dwell : 140;
+      } else { const k = p.d / len; this.place(p, a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k); }
+    }
+  }
+}
+class Lock { constructor(n = 1) { this.n = n; this.q = []; } async acquire() { if (this.n > 0) { this.n--; return; } await new Promise((r) => this.q.push(r)); } release() { const r = this.q.shift(); if (r) r(); else this.n++; } get waiting() { return this.q.length; } }
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const C = { req: "#6366f1", ok: "#10b981", bad: "#ef4444", warn: "#f59e0b", data: "#a855f7", ev: "#0891b2" };
+
+/* ================= Các mô phỏng ================= */
+const SIMS = [];
+
+/* 1. Layered */
+SIMS.push({
+  id: "layered", icon: "🏛️", c: "#6366f1",
+  title: B("Kiến trúc phân tầng", "Layered Architecture"),
+  tag: B("Request đi xuyên qua từng tầng từ trên xuống, rồi kết quả quay ngược lên.", "A request travels down through every layer, then the result travels back up."),
+  qa: ["Modifiability ↑", "Testability ↑", "Separation of concerns", "Performance ↓"],
+  nodes: [
+    { id: "user", x: 110, y: 220, w: 160, label: "Người dùng", sub: "Browser / App", icon: "👤", kind: "user" },
+    { id: "pres", x: 450, y: 66, w: 270, label: "Presentation", sub: "Controller · REST API", icon: "🖥️", kind: "l1" },
+    { id: "biz", x: 450, y: 168, w: 270, label: "Business", sub: "Service · quy tắc nghiệp vụ", icon: "⚙️", kind: "l2" },
+    { id: "per", x: 450, y: 270, w: 270, label: "Persistence", sub: "Repository · JPA/ORM", icon: "🗂️", kind: "l3" },
+    { id: "db", x: 450, y: 372, w: 270, label: "Database", sub: "MySQL", icon: "🛢️", kind: "db" },
+    { id: "n1", x: 830, y: 66, w: 210, h: 42, label: "@RestController", kind: "note" },
+    { id: "n2", x: 830, y: 168, w: 210, h: 42, label: "@Service", kind: "note" },
+    { id: "n3", x: 830, y: 270, w: 210, h: 42, label: "@Repository", kind: "note" },
+    { id: "n4", x: 830, y: 372, w: 210, h: 42, label: "tables · SQL", kind: "note" },
+  ],
+  edges: [["user", "pres"], ["pres", "biz"], ["biz", "per"], ["per", "db"], ["pres", "n1", { dash: 1 }], ["biz", "n2", { dash: 1 }], ["per", "n3", { dash: 1 }], ["db", "n4", { dash: 1 }], ["pres", "db", { hidden: 1 }]],
+  buttons: [
+    { id: "req", kind: "primary", label: B("▶ Gửi request", "▶ Send request") },
+    { id: "violate", kind: "danger", label: B("⚠️ Controller gọi thẳng DB", "⚠️ Controller calls DB directly") },
+    { id: "swap", kind: "ok", label: B("🔁 Đổi MySQL → MongoDB", "🔁 Swap MySQL → MongoDB") },
+  ],
+  hud: [["done", B("Request hoàn tất", "Requests done")], ["hops", B("Số lần qua tầng", "Layer hops")]],
+  run(st, ui) {
+    let done = 0, hops = 0;
+    const down = {
+      pres: B("Controller nhận HTTP request, kiểm tra dữ liệu đầu vào", "Controller receives the HTTP request and validates input"),
+      biz: B("Service áp dụng quy tắc nghiệp vụ: giá, khuyến mãi, tồn kho", "Service applies business rules: price, discount, stock"),
+      per: B("Repository chuyển yêu cầu thành câu SQL", "Repository turns the request into SQL"),
+      db: B("Database đọc dữ liệu từ bảng và trả về", "Database reads the rows and returns them"),
+    };
+    async function request() {
+      st.log(B("👤 Người dùng mở trang \"Đơn hàng của tôi\"", "👤 User opens \"My orders\""), "info");
+      await st.send(["user", "pres", "biz", "per", "db"], { color: C.req, label: "GET /orders", dwell: 260, onHop: (id) => { hops++; st.stat("hops", hops); down[id] && st.log(down[id]); } });
+      await st.send(["db", "per", "biz", "pres", "user"], { color: C.ok, label: "JSON", dwell: 160, onHop: () => { hops++; st.stat("hops", hops); } });
+      done++; st.stat("done", done);
+      st.log(B("✅ Kết quả quay lại qua đủ 4 tầng. Mỗi tầng chỉ nói chuyện với tầng kề nó.", "✅ The result came back through all 4 layers. Each layer only talks to its neighbour."), "ok");
+    }
+    ui.on("req", request);
+    ui.on("violate", async () => {
+      st.showEdge("pres", "db", true); st.edgeClass("pres", "db", "bad", true);
+      st.log(B("⚠️ Controller gọi thẳng Database, bỏ qua Business và Persistence", "⚠️ The Controller hits the Database directly, skipping Business and Persistence"), "bad");
+      await st.send(["pres", "db"], { color: C.bad, label: "SELECT *", speed: .7 });
+      st.log(B("Hậu quả: logic nghiệp vụ bị lặp ở Controller; đổi DB phải sửa cả Controller, nên Modifiability giảm.", "Result: business logic leaks into Controllers; changing the DB now touches Controllers, so modifiability drops."), "bad");
+      await st.wait(1800); st.showEdge("pres", "db", false);
+    });
+    ui.on("swap", () => {
+      const mongo = st.nodes.db.sub === "MongoDB"; st.setSub("db", mongo ? "MySQL" : "MongoDB");
+      st.flash("per"); st.flash("db"); st.flash("n3"); st.flash("n4");
+      st.log(B(`🔁 Đổi sang ${mongo ? "MySQL" : "MongoDB"}: chỉ tầng Persistence phải sửa, Controller và Service giữ nguyên.`, `🔁 Switched to ${mongo ? "MySQL" : "MongoDB"}: only the Persistence layer changes; Controller and Service stay untouched.`), "ok");
+    });
+    st.loop(async () => { await request(); await st.wait(1400); });
+  },
+  notes: [
+    { t: B("💡 Ý tưởng", "💡 Idea"), li: [B("Chia hệ thống thành các tầng theo mức trừu tượng: giao diện → nghiệp vụ → truy cập dữ liệu → CSDL.", "Split the system into layers by abstraction: UI → business → data access → database."), B("Tầng trên chỉ gọi tầng ngay dưới (strict layering).", "An upper layer only calls the layer directly below (strict layering).")] },
+    { t: B("✅ Ưu / ❌ Nhược", "✅ Pros / ❌ Cons"), li: [B("✅ Dễ hiểu, dễ chia việc theo tầng, test từng tầng bằng mock.", "✅ Easy to understand, split work by layer, test each layer with mocks."), B("✅ Đổi công nghệ một tầng (DB, UI) ít ảnh hưởng tầng khác.", "✅ Swapping a layer's technology (DB, UI) barely affects others."), B("❌ Mỗi request đi qua nhiều tầng, thêm độ trễ.", "❌ Every request crosses many layers, adding latency."), B("❌ Thêm một trường dữ liệu thường phải sửa mọi tầng.", "❌ Adding one field often touches every layer.")] },
+    { t: B("🌍 Ví dụ thực tế", "🌍 Real-world"), real: 1, li: [B("Hầu hết web app doanh nghiệp viết bằng Spring Boot, ASP.NET, Laravel: Controller → Service → Repository.", "Most enterprise web apps in Spring Boot, ASP.NET, Laravel: Controller → Service → Repository."), B("Hệ thống ngân hàng điện tử, quản lý bán hàng, quản lý sinh viên.", "Internet banking, point-of-sale and student-management systems.")] },
+    { t: B("📝 Mẹo thi", "📝 Exam tip"), exam: 1, li: [B("Từ khóa \"tầng trên chỉ gọi tầng dưới\", \"tách biệt mối quan tâm\" thì chọn Layered. Trade-off: Modifiability ↑ nhưng Performance ↓.", "Keywords \"upper layer only calls lower\", \"separation of concerns\" point to Layered. Trade-off: modifiability ↑, performance ↓.")] },
+  ],
+});
+
+/* 2. Client-Server */
+SIMS.push({
+  id: "client-server", icon: "🖧", c: "#0ea5e9",
+  title: B("Client – Server", "Client – Server"),
+  tag: B("Nhiều client gửi yêu cầu về một server trung tâm. Thử tăng traffic hoặc làm sập server.", "Many clients send requests to one central server. Try a traffic spike or crash the server."),
+  qa: ["Quản lý tập trung", "SPOF ⚠️", "Scalability ↓"],
+  nodes: [
+    ...[0, 1, 2, 3, 4].map((i) => ({ id: "c" + i, x: 110, y: 50 + i * 85, w: 150, h: 50, label: "Client " + (i + 1), sub: ["Laptop", "Điện thoại", "Tablet", "Laptop", "Điện thoại"][i], icon: ["💻", "📱", "📲", "💻", "📱"][i], kind: "user" })),
+    { id: "server", x: 590, y: 220, w: 200, h: 96, label: "Server", sub: "xử lý mọi request", icon: "🖥️", load: 1 },
+    { id: "db", x: 880, y: 220, w: 150, label: "Database", sub: "MySQL", icon: "🛢️", kind: "db" },
+  ],
+  edges: [...[0, 1, 2, 3, 4].map((i) => ["c" + i, "server"]), ["server", "db"]],
+  buttons: [
+    { id: "spike", kind: "danger", label: B("📈 Traffic tăng ×4", "📈 Traffic ×4") },
+    { id: "normal", kind: "ok", label: B("📉 Traffic bình thường", "📉 Normal traffic") },
+    { id: "crash", kind: "danger", label: B("💥 Làm sập server", "💥 Crash the server") },
+    { id: "fix", kind: "ok", label: B("🔧 Khôi phục server", "🔧 Restore server") },
+  ],
+  hud: [["ok", B("Thành công", "Succeeded")], ["fail", B("Thất bại", "Failed")], ["lat", B("Độ trễ TB (ms)", "Avg latency (ms)")], ["q", B("Đang xử lý", "In progress")]],
+  run(st, ui) {
+    let rate = 1, ok = 0, fail = 0, active = 0, lat = 0; const CAP = 3, MAX = 9;
+    let lastWarn = -9999;
+    async function req(c) {
+      const t0 = st.now;
+      const r1 = await st.send([c, "server"], { color: C.req, r: 6, dwell: 0 });
+      if (!r1) { fail++; st.stat("fail", fail); return; }
+      if (active >= MAX) {
+        fail++; st.stat("fail", fail); st.fx(st.nodes.server.x, st.nodes.server.y, "burst");
+        if (st.now - lastWarn > 2500) { lastWarn = st.now; st.log(B("🔥 Server quá tải, trả lỗi 503 Service Unavailable", "🔥 Server overloaded, returning 503 Service Unavailable"), "bad"); }
+        st.send(["server", c], { color: C.bad, r: 6, label: "503" }); return;
+      }
+      active++; st.setLoad("server", active / MAX); st.stat("q", active);
+      await st.wait(220 * Math.max(1, active / CAP));
+      const r2 = await st.send(["server", "db", "server"], { color: C.data, r: 5, dwell: 80 });
+      active--; st.setLoad("server", active / MAX); st.stat("q", active);
+      if (!r2) { fail++; st.stat("fail", fail); return; }
+      await st.send(["server", c], { color: C.ok, r: 6 });
+      ok++; lat = lat ? lat * .85 + (st.now - t0) * .15 : st.now - t0;
+      st.stat("ok", ok); st.stat("lat", Math.round(lat));
+    }
+    st.every(() => 900 / rate, () => req("c" + Math.floor(Math.random() * 5)));
+    ui.on("spike", () => { rate = 4; st.log(B("📈 Giờ cao điểm: lượng request tăng gấp 4. Mọi thứ dồn về một server.", "📈 Peak hour: request rate ×4. Everything piles onto one server."), "warn"); });
+    ui.on("normal", () => { rate = 1; st.log(B("📉 Traffic trở lại bình thường", "📉 Traffic back to normal"), "ok"); });
+    ui.on("crash", () => { st.setDown("server", true); st.log(B("💥 Server sập. Mọi client đều mất dịch vụ: đây là Single Point of Failure (SPOF).", "💥 Server down. Every client loses service: this is a Single Point of Failure (SPOF)."), "bad"); });
+    ui.on("fix", () => { st.setDown("server", false); st.log(B("🔧 Server hoạt động lại. Cách bền vững: nhiều server sau Load Balancer (xem mô phỏng số 7).", "🔧 Server is back. Durable fix: several servers behind a Load Balancer (see simulation 7)."), "ok"); });
+    st.log(B("Các client gửi request ngẫu nhiên tới server", "Clients send random requests to the server"), "info");
+  },
+  notes: [
+    { t: B("💡 Ý tưởng", "💡 Idea"), li: [B("Client chỉ hiển thị và gửi yêu cầu; server giữ dữ liệu và logic, phục vụ nhiều client.", "Clients display and request; the server owns data and logic and serves many clients.")] },
+    { t: B("✅ Ưu / ❌ Nhược", "✅ Pros / ❌ Cons"), li: [B("✅ Quản lý, bảo mật và cập nhật tập trung tại server.", "✅ Centralised management, security and updates."), B("❌ Server là điểm nghẽn: tải tăng thì độ trễ tăng, rồi trả lỗi 503.", "❌ The server is a bottleneck: more load means more latency, then 503 errors."), B("❌ SPOF: server sập thì toàn bộ hệ thống ngừng.", "❌ SPOF: server down, whole system down.")] },
+    { t: B("🌍 Ví dụ thực tế", "🌍 Real-world"), real: 1, li: [B("Web, email, game online, app di động gọi API.", "The web, email, online games, mobile apps calling APIs."), B("Trang đăng ký học phần hoặc bán vé concert dễ quá tải khi hàng nghìn người truy cập cùng lúc. Bấm \"Traffic tăng ×4\" để thấy hiện tượng đó.", "Course-registration or concert-ticket sites overload when thousands rush in at once. Press \"Traffic ×4\" to see it.")] },
+    { t: B("📝 Mẹo thi", "📝 Exam tip"), exam: 1, li: [B("Nhược điểm hay hỏi: SPOF và bottleneck. Cách khắc phục: redundancy + load balancer + scale out.", "Frequently asked weaknesses: SPOF and bottleneck. Fix: redundancy + load balancer + scale out.")] },
+  ],
+});
+
+/* 3. MVC */
+SIMS.push({
+  id: "mvc", icon: "🎛️", c: "#8b5cf6",
+  title: B("Model – View – Controller", "Model – View – Controller"),
+  tag: B("Bấm \"Thêm vào giỏ\": Controller cập nhật Model, Model báo cho mọi View vẽ lại.", "Click \"Add to cart\": the Controller updates the Model, the Model tells every View to re-render."),
+  qa: ["Separation of concerns", "Modifiability ↑", "1 Model → N Views"],
+  nodes: [
+    { id: "user", x: 90, y: 230, w: 140, label: "Người dùng", sub: "click / nhập", icon: "👤", kind: "user" },
+    { id: "view", x: 360, y: 80, w: 190, label: "View (Web)", sub: "HTML / React", icon: "🖼️", kind: "l1" },
+    { id: "ctrl", x: 360, y: 300, w: 190, label: "Controller", sub: "nhận input, điều phối", icon: "🎮", kind: "l2" },
+    { id: "model", x: 660, y: 190, w: 190, label: "Model", sub: "Giỏ hàng: 0 món", icon: "📦", kind: "ok" },
+    { id: "db", x: 900, y: 190, w: 130, label: "Database", icon: "🛢️", kind: "db" },
+    { id: "view2", x: 660, y: 390, w: 190, label: "View (Mobile)", sub: "App iOS/Android", icon: "📱", kind: "l1", hidden: 1 },
+  ],
+  edges: [["user", "view"], ["view", "ctrl"], ["ctrl", "model"], ["model", "db"], ["model", "view", { dash: 1 }], ["model", "view2", { dash: 1, hidden: 1 }], ["view2", "user", { hidden: 1 }]],
+  buttons: [
+    { id: "click", kind: "primary", label: B("🛒 Bấm \"Thêm vào giỏ\"", "🛒 Click \"Add to cart\"") },
+    { id: "addview", kind: "ok", label: B("📱 Thêm View thứ 2 (mobile)", "📱 Add a 2nd View (mobile)") },
+  ],
+  hud: [["items", B("Món trong giỏ", "Items in cart")], ["views", B("Số View", "Views")]],
+  run(st, ui) {
+    let items = 0, views = ["view"]; st.stat("views", 1); st.stat("items", 0);
+    async function click() {
+      st.log(B("👤 Người dùng bấm \"Thêm vào giỏ\" trên View", "👤 User clicks \"Add to cart\" on the View"), "info");
+      await st.send(["user", "view", "ctrl"], { color: C.req, label: "click", dwell: 200 });
+      st.log(B("🎮 Controller nhận sự kiện, gọi model.addItem()", "🎮 Controller handles the event, calls model.addItem()"));
+      await st.send(["ctrl", "model", "db", "model"], { color: C.data, label: "addItem", dwell: 180 });
+      items++; st.setSub("model", `Giỏ hàng: ${items} món`); st.flash("model"); st.stat("items", items);
+      st.log(B("📦 Model đổi trạng thái và thông báo (Observer) cho mọi View đang theo dõi", "📦 The Model changes state and notifies (Observer) every subscribed View"), "ok");
+      await Promise.all(views.map((v) => st.send(["model", v], { color: C.ok, label: "changed", r: 7 })));
+      await Promise.all(views.map((v) => st.send([v, "user"], { color: C.ok, label: "render", r: 7 })));
+      st.log(B(`🖼️ ${views.length} View tự vẽ lại với dữ liệu mới. Controller không cần biết có bao nhiêu View.`, `🖼️ ${views.length} View(s) re-render with fresh data. The Controller doesn't care how many Views exist.`), "ok");
+    }
+    ui.on("click", click);
+    ui.on("addview", () => {
+      if (views.length > 1) return;
+      views.push("view2"); st.show("view2"); st.showEdge("model", "view2"); st.showEdge("view2", "user"); st.stat("views", 2);
+      st.log(B("📱 Thêm View mobile mà không sửa Model hay Controller: một Model, nhiều View", "📱 Mobile View added without touching Model or Controller: one Model, many Views"), "ok");
+    });
+    st.loop(async () => { await click(); await st.wait(1600); });
+  },
+  notes: [
+    { t: B("💡 Ý tưởng", "💡 Idea"), li: [B("Model: dữ liệu + logic. View: hiển thị. Controller: nhận input và điều phối.", "Model: data + logic. View: presentation. Controller: handles input and coordinates."), B("Model thông báo View qua cơ chế Observer, nên một Model có thể có nhiều View.", "The Model notifies Views through Observer, so one Model can have many Views.")] },
+    { t: B("✅ Ưu / ❌ Nhược", "✅ Pros / ❌ Cons"), li: [B("✅ Tách UI khỏi logic; nhiều nhóm làm song song (frontend / backend).", "✅ UI separated from logic; teams can work in parallel."), B("❌ Với màn hình đơn giản thì cồng kềnh; Controller dễ phình to (\"fat controller\").", "❌ Overkill for simple screens; controllers tend to bloat (\"fat controller\").")] },
+    { t: B("🌍 Ví dụ thực tế", "🌍 Real-world"), real: 1, li: [B("Spring MVC, ASP.NET MVC, Ruby on Rails, Laravel, Django (MTV).", "Spring MVC, ASP.NET MVC, Ruby on Rails, Laravel, Django (MTV)."), B("Biến thể: MVVM (Angular, Vue, WPF) với data binding hai chiều.", "Variant: MVVM (Angular, Vue, WPF) with two-way data binding.")] },
+    { t: B("📝 Mẹo thi", "📝 Exam tip"), exam: 1, li: [B("MVC chỉ tổ chức tầng Presentation; Layered tổ chức cả hệ thống. Hai cái thường dùng cùng nhau.", "MVC organises the presentation tier; Layered organises the whole system. They're used together.")] },
+  ],
+});
+
+/* 4. Pipe-and-Filter */
+SIMS.push({
+  id: "pipe-filter", icon: "🧪", c: "#0d9488", h: 400,
+  title: B("Pipe-and-Filter: xử lý video", "Pipe-and-Filter: video processing"),
+  tag: B("Video tải lên chạy qua chuỗi bộ lọc độc lập. Thử thêm filter mới hoặc làm một filter chậm lại.", "An uploaded video flows through independent filters. Add a new filter or slow one down."),
+  qa: ["Reusability ↑", "Modifiability ↑", "Throughput = filter chậm nhất"],
+  zones: [{ x: 128, y: 120, w: 720, h: 170, label: "Pipeline", color: "#0d9488" }],
+  nodes: [
+    { id: "src", x: 64, y: 205, w: 104, label: "Upload", sub: "video.mov", icon: "⬆️", kind: "user" },
+    { id: "f1", x: 200, y: 205, w: 120, label: "Validate", sub: "định dạng", icon: "✔️" },
+    { id: "f2", x: 340, y: 205, w: 120, label: "Transcode", sub: "nhiều độ phân giải", icon: "🎞️", load: 1 },
+    { id: "f3", x: 480, y: 205, w: 120, label: "Thumbnail", sub: "ảnh đại diện", icon: "🖼️" },
+    { id: "f4", x: 620, y: 205, w: 120, label: "Subtitle AI", sub: "phụ đề tự động", icon: "💬", hidden: 1 },
+    { id: "f5", x: 760, y: 205, w: 120, label: "Encrypt", sub: "DRM", icon: "🔐" },
+    { id: "cdn", x: 925, y: 205, w: 110, label: "CDN", sub: "phát cho user", icon: "🌍", kind: "ok" },
+  ],
+  edges: [["src", "f1"], ["f1", "f2"], ["f2", "f3"], ["f3", "f5"], ["f3", "f4", { hidden: 1 }], ["f4", "f5", { hidden: 1 }], ["f5", "cdn"]],
+  buttons: [
+    { id: "up", kind: "primary", label: B("⬆️ Tải video lên", "⬆️ Upload a video") },
+    { id: "add", kind: "ok", label: B("➕ Thêm filter \"Subtitle AI\"", "➕ Add \"Subtitle AI\" filter") },
+    { id: "slow", kind: "danger", label: B("🐢 Transcode chậm (bottleneck)", "🐢 Slow Transcode (bottleneck)") },
+  ],
+  hud: [["n", B("Video xử lý xong", "Videos done")], ["wait", B("Đang chờ Transcode", "Waiting at Transcode")]],
+  run(st, ui) {
+    let n = 0, sub = false, slow = false, vid = 0; const lock = new Lock(1);
+    async function upload() {
+      const id = ++vid;
+      await st.send(["src", "f1", "f2"], { color: "#94a3b8", label: "raw #" + id, dwell: 200 });
+      st.badge("f2", lock.waiting + 1 > 1 ? `chờ: ${lock.waiting + 1}` : "", "#d97706"); st.stat("wait", lock.waiting + 1);
+      await lock.acquire(); st.setLoad("f2", 1);
+      await st.wait(slow ? 2600 : 600);
+      lock.release(); st.setLoad("f2", lock.waiting ? 1 : 0); st.badge("f2", lock.waiting ? `chờ: ${lock.waiting}` : "", "#d97706"); st.stat("wait", lock.waiting);
+      if (id % 3 === 1) st.log(B(`🎞️ Video #${id} được tách thành 3 luồng 1080p / 720p / 480p`, `🎞️ Video #${id} split into 3 streams 1080p / 720p / 480p`));
+      const rest = sub ? ["f2", "f3", "f4", "f5", "cdn"] : ["f2", "f3", "f5", "cdn"];
+      await Promise.all([["1080p", "#6366f1"], ["720p", "#a855f7"], ["480p", "#ec4899"]].map(([q, c], i) =>
+        st.wait(i * 180).then(() => st.send(rest, { color: c, label: q, r: 7, dwell: 160 }))));
+      n++; st.stat("n", n);
+    }
+    ui.on("up", upload);
+    ui.on("add", () => {
+      if (sub) return; sub = true; st.show("f4"); st.showEdge("f3", "f5", false); st.showEdge("f3", "f4"); st.showEdge("f4", "f5");
+      st.log(B("➕ Chèn filter \"Subtitle AI\" mà không sửa filter nào khác: mỗi filter chỉ biết input/output của nó", "➕ \"Subtitle AI\" inserted without touching other filters: each filter only knows its own input/output"), "ok");
+    });
+    ui.on("slow", () => {
+      slow = !slow;
+      st.log(slow ? B("🐢 Transcode chậm lại: video xếp hàng trước nó. Throughput của cả pipeline = filter chậm nhất.", "🐢 Transcode slowed: videos queue up in front of it. Pipeline throughput = the slowest filter.")
+        : B("⚡ Transcode nhanh trở lại (trong thực tế: chạy nhiều instance song song)", "⚡ Transcode fast again (in practice: run several instances in parallel)"), slow ? "warn" : "ok");
+    });
+    st.every(1500, () => upload());
+  },
+  notes: [
+    { t: B("💡 Ý tưởng", "💡 Idea"), li: [B("Dữ liệu chảy qua chuỗi filter độc lập nối bằng pipe; mỗi filter nhận input, biến đổi, đẩy output.", "Data streams through independent filters connected by pipes; each filter transforms input into output.")] },
+    { t: B("✅ Ưu / ❌ Nhược", "✅ Pros / ❌ Cons"), li: [B("✅ Thêm, bớt, đổi thứ tự filter dễ; tái sử dụng filter; chạy song song.", "✅ Easy to add/remove/reorder filters; reusable; parallelisable."), B("❌ Filter chậm nhất làm nghẽn cả chuỗi; không hợp tác vụ tương tác người dùng.", "❌ The slowest filter throttles the chain; poor fit for interactive tasks.")] },
+    { t: B("🌍 Ví dụ thực tế", "🌍 Real-world"), real: 1, li: [B("Nền tảng video (YouTube, Netflix) xử lý video tải lên qua chuỗi bước: kiểm tra, mã hóa nhiều độ phân giải, ảnh thumbnail, DRM, đẩy lên CDN.", "Video platforms (YouTube, Netflix) push uploads through steps: validation, multi-resolution encoding, thumbnails, DRM, CDN."), B("Compiler (lexer → parser → optimizer → codegen), CI/CD pipeline, lệnh Unix cat | grep | sort.", "Compilers (lexer → parser → optimizer → codegen), CI/CD pipelines, Unix cat | grep | sort.")] },
+    { t: B("📝 Mẹo thi", "📝 Exam tip"), exam: 1, li: [B("Từ khóa \"chuỗi xử lý tuần tự, mỗi bước độc lập\" thì chọn Pipe-and-Filter.", "Keywords \"sequential processing chain, independent steps\" point to Pipe-and-Filter.")] },
+  ],
+});
+
+/* 5. Publish-Subscribe */
+SIMS.push({
+  id: "pubsub", icon: "📣", c: "#0891b2", h: 480,
+  title: B("Publish – Subscribe / Event-Driven", "Publish – Subscribe / Event-Driven"),
+  tag: B("Order Service phát một sự kiện, nhiều service cùng nhận mà không biết nhau.", "Order Service publishes one event; many services react without knowing each other."),
+  qa: ["Coupling ↓↓", "Scalability ↑", "Eventual consistency"],
+  nodes: [
+    { id: "pub", x: 120, y: 240, w: 170, h: 70, label: "Order Service", sub: "Publisher", icon: "🛒" },
+    { id: "bus", x: 450, y: 240, w: 190, h: 120, label: "Event Bus", sub: "Kafka / RabbitMQ", icon: "📨", kind: "broker" },
+    { id: "email", x: 820, y: 60, w: 190, label: "Email", sub: "gửi xác nhận", icon: "✉️", kind: "ok" },
+    { id: "inv", x: 820, y: 150, w: 190, label: "Inventory", sub: "trừ tồn kho", icon: "📦", kind: "ok" },
+    { id: "ship", x: 820, y: 240, w: 190, label: "Shipping", sub: "tạo vận đơn", icon: "🚚", kind: "ok" },
+    { id: "ana", x: 820, y: 330, w: 190, label: "Analytics", sub: "thống kê doanh thu", icon: "📊", kind: "ok" },
+    { id: "loy", x: 820, y: 420, w: 190, label: "Loyalty", sub: "cộng điểm thưởng", icon: "🎁", kind: "ok", hidden: 1 },
+  ],
+  edges: [["pub", "bus"], ["bus", "email"], ["bus", "inv"], ["bus", "ship"], ["bus", "ana"], ["bus", "loy", { hidden: 1 }]],
+  buttons: [
+    { id: "order", kind: "primary", label: B("🛒 Khách đặt hàng", "🛒 Customer places order") },
+    { id: "add", kind: "ok", label: B("➕ Thêm subscriber \"Loyalty\"", "➕ Add \"Loyalty\" subscriber") },
+    { id: "kill", kind: "danger", label: B("💤 Email service sập", "💤 Email service down") },
+    { id: "fix", kind: "ok", label: B("🔧 Email chạy lại (replay)", "🔧 Email back (replay)") },
+  ],
+  hud: [["ev", B("Sự kiện đã phát", "Events published")], ["del", B("Lượt giao", "Deliveries")], ["q", B("Email đang chờ", "Email backlog")]],
+  run(st, ui) {
+    let ev = 0, del = 0, subs = ["email", "inv", "ship", "ana"], backlog = 0, oid = 1000;
+    const react = { email: B("✉️ Email: gửi mail xác nhận", "✉️ Email: sends confirmation"), inv: B("📦 Inventory: trừ tồn kho", "📦 Inventory: decrements stock"), ship: B("🚚 Shipping: tạo vận đơn", "🚚 Shipping: creates shipment"), ana: B("📊 Analytics: cộng doanh thu", "📊 Analytics: adds revenue"), loy: B("🎁 Loyalty: cộng 50 điểm", "🎁 Loyalty: +50 points") };
+    async function order() {
+      const id = ++oid; ev++; st.stat("ev", ev);
+      st.log(B(`🛒 Order #${id} được tạo, phát sự kiện OrderPlaced. Order Service không biết ai sẽ nhận.`, `🛒 Order #${id} created, publishing OrderPlaced. Order Service doesn't know who listens.`), "info");
+      await st.send(["pub", "bus"], { color: C.ev, label: "OrderPlaced", dwell: 0 });
+      await Promise.all(subs.map(async (s, i) => {
+        await st.wait(i * 90);
+        if (st.nodes[s].down) { backlog++; st.stat("q", backlog); st.badge("bus", `email chờ: ${backlog}`, "#d97706"); return; }
+        const ok = await st.send(["bus", s], { color: C.ev, r: 7 });
+        if (ok) { del++; st.stat("del", del); if (Math.random() < .35 || s === "loy") st.log(react[s]); }
+      }));
+    }
+    ui.on("order", order);
+    ui.on("add", () => {
+      if (subs.includes("loy")) return; subs.push("loy"); st.show("loy"); st.showEdge("bus", "loy");
+      st.log(B("➕ Loyalty đăng ký nhận OrderPlaced. Không sửa một dòng code nào ở Order Service.", "➕ Loyalty subscribes to OrderPlaced. Zero code changes in Order Service."), "ok");
+    });
+    ui.on("kill", () => { st.setDown("email", true); st.log(B("💤 Email sập, nhưng đặt hàng vẫn chạy bình thường. Sự kiện được giữ lại trong broker.", "💤 Email is down, yet ordering still works. Events are retained in the broker."), "warn"); });
+    ui.on("fix", async () => {
+      st.setDown("email", false); st.log(B(`🔧 Email chạy lại, đọc tiếp ${backlog} sự kiện còn tồn (replay), không mất đơn nào`, `🔧 Email is back and replays ${backlog} pending events, no order lost`), "ok");
+      while (backlog > 0) { backlog--; st.stat("q", backlog); st.badge("bus", backlog ? `email chờ: ${backlog}` : "", "#d97706"); await st.send(["bus", "email"], { color: C.warn, r: 6, speed: 2, dwell: 0 }); del++; st.stat("del", del); }
+    });
+    st.loop(async () => { await order(); await st.wait(1500); });
+  },
+  notes: [
+    { t: B("💡 Ý tưởng", "💡 Idea"), li: [B("Publisher phát sự kiện lên broker; subscriber đăng ký loại sự kiện quan tâm. Hai bên không gọi trực tiếp nhau.", "Publishers emit events to a broker; subscribers register for the events they care about. Neither side calls the other.")] },
+    { t: B("✅ Ưu / ❌ Nhược", "✅ Pros / ❌ Cons"), li: [B("✅ Coupling rất thấp: thêm tính năng mới bằng cách thêm subscriber.", "✅ Very low coupling: add features by adding subscribers."), B("✅ Một subscriber sập không kéo sập publisher; broker giữ sự kiện để replay.", "✅ One subscriber failing doesn't take down the publisher; the broker keeps events for replay."), B("❌ Khó theo dõi luồng; dữ liệu nhất quán sau (eventual consistency); phải xử lý sự kiện trùng.", "❌ Harder to trace; eventual consistency; duplicates must be handled.")] },
+    { t: B("🌍 Ví dụ thực tế", "🌍 Real-world"), real: 1, li: [B("Netflix dùng Kafka cho các luồng sự kiện (lượt xem, log) phục vụ phân tích và gợi ý.", "Netflix uses Kafka for event streams (viewing events, logs) feeding analytics and recommendations."), B("App giao đồ ăn: một đơn hàng đồng thời báo nhà hàng, tìm tài xế, gửi thông báo, cộng điểm.", "Food delivery apps: one order notifies the restaurant, finds a driver, sends notifications, adds points.")] },
+    { t: B("📝 Mẹo thi", "📝 Exam tip"), exam: 1, li: [B("Observer (design pattern, trong 1 process) khác Pub-Sub (architectural style, có broker ở giữa, bất đồng bộ).", "Observer (design pattern, in-process) differs from Pub-Sub (architectural style, broker in between, asynchronous).")] },
+  ],
+});
+
+/* 6. Microservices */
+SIMS.push({
+  id: "microservices", icon: "🧩", c: "#7c3aed", h: 480,
+  title: B("Microservices + API Gateway + Circuit Breaker", "Microservices + API Gateway + Circuit Breaker"),
+  tag: B("Mỗi service nhỏ có DB riêng. Thử làm sập Payment để xem Circuit Breaker, hoặc scale riêng Product.", "Each small service owns its DB. Crash Payment to watch the Circuit Breaker, or scale Product alone."),
+  qa: ["Scalability ↑", "Availability ↑", "Deployability ↑", "Complexity ↑"],
+  nodes: [
+    { id: "client", x: 75, y: 240, w: 130, label: "App / Web", sub: "client", icon: "📱", kind: "user" },
+    { id: "gw", x: 270, y: 240, w: 170, h: 80, label: "API Gateway", sub: "auth · routing", icon: "🚪", kind: "gw" },
+    { id: "reg", x: 270, y: 420, w: 170, h: 50, label: "Registry", sub: "Eureka / Consul", icon: "📇", kind: "note" },
+    { id: "user", x: 540, y: 60, w: 150, label: "User", sub: "hồ sơ", icon: "👤" },
+    { id: "product", x: 540, y: 175, w: 150, label: "Product", sub: "catalog", icon: "🏷️", load: 1 },
+    { id: "order", x: 540, y: 300, w: 150, label: "Order", sub: "đặt hàng", icon: "🧾" },
+    { id: "pay", x: 540, y: 420, w: 150, label: "Payment", sub: "thanh toán", icon: "💳" },
+    { id: "p2", x: 715, y: 130, w: 100, h: 40, label: "Product #2", kind: "ok", hidden: 1 },
+    { id: "p3", x: 715, y: 220, w: 100, h: 40, label: "Product #3", kind: "ok", hidden: 1 },
+    { id: "udb", x: 900, y: 60, w: 110, h: 46, label: "User DB", kind: "db" },
+    { id: "pdb", x: 900, y: 175, w: 110, h: 46, label: "Product DB", kind: "db" },
+    { id: "odb", x: 900, y: 300, w: 110, h: 46, label: "Order DB", kind: "db" },
+    { id: "paydb", x: 900, y: 420, w: 110, h: 46, label: "Pay DB", kind: "db" },
+  ],
+  edges: [["client", "gw"], ["gw", "user"], ["gw", "product"], ["gw", "order"], ["gw", "reg", { dash: 1 }], ["user", "udb"], ["product", "pdb"], ["order", "odb"], ["order", "pay"], ["pay", "paydb"],
+    ["gw", "p2", { hidden: 1 }], ["gw", "p3", { hidden: 1 }], ["p2", "pdb", { hidden: 1 }], ["p3", "pdb", { hidden: 1 }]],
+  buttons: [
+    { id: "buy", kind: "primary", label: B("🧾 Đặt hàng", "🧾 Place order") },
+    { id: "kill", kind: "danger", label: B("💥 Payment sập", "💥 Payment down") },
+    { id: "fix", kind: "ok", label: B("🔧 Khôi phục Payment", "🔧 Restore Payment") },
+    { id: "scale", kind: "ok", label: B("📈 Scale Product ×3", "📈 Scale Product ×3") },
+  ],
+  hud: [["ok", B("Thành công", "Succeeded")], ["fb", B("Fallback", "Fallback")], ["cb", B("Circuit Breaker", "Circuit Breaker")]],
+  run(st, ui) {
+    let ok = 0, fb = 0, cb = "CLOSED", fails = 0, openedAt = 0, prods = ["product"], rr = 0;
+    const setCB = (s) => { cb = s; st.stat("cb", s); st.badge("order", "CB: " + s, s === "CLOSED" ? "#059669" : s === "OPEN" ? "#e11d48" : "#d97706"); };
+    setCB("CLOSED");
+    async function view() {
+      const p = prods[rr++ % prods.length];
+      await st.send(["client", "gw", p, "pdb", p, "gw", "client"], { color: C.req, r: 6, dwell: 60, label: p === "product" ? "" : p.replace("p", "#") });
+      ok++; st.stat("ok", ok);
+    }
+    async function profile() { await st.send(["client", "gw", "user", "udb", "user", "gw", "client"], { color: "#64748b", r: 5, dwell: 60 }); ok++; st.stat("ok", ok); }
+    async function buy() {
+      await st.send(["client", "gw", "order", "odb", "order"], { color: C.req, label: "POST /orders", dwell: 100 });
+      if (cb === "OPEN" && st.now - openedAt > 5000) { setCB("HALF-OPEN"); st.log(B("🟠 Hết thời gian chờ: Circuit Breaker HALF-OPEN, thử 1 request tới Payment", "🟠 Cool-down over: Circuit Breaker HALF-OPEN, trying one request to Payment"), "warn"); }
+      if (cb === "OPEN") {
+        fb++; st.stat("fb", fb);
+        st.log(B("⛔ Circuit OPEN: không gọi Payment nữa, trả fallback ngay (\"thanh toán khi nhận hàng\")", "⛔ Circuit OPEN: skip Payment, return a fallback immediately (\"pay on delivery\")"), "warn");
+        await st.send(["order", "gw", "client"], { color: C.warn, label: "fallback", dwell: 60 }); return;
+      }
+      const r = await st.send(["order", "pay", "paydb", "pay", "order"], { color: C.data, label: "charge", dwell: 100 });
+      if (!r) {
+        fails++;
+        if (cb === "HALF-OPEN" || fails >= 3) { setCB("OPEN"); openedAt = st.now; st.log(B(`🔴 ${fails >= 3 ? "3 lỗi liên tiếp" : "Thử lại vẫn lỗi"}: Circuit Breaker chuyển OPEN để tránh lỗi dây chuyền`, `🔴 ${fails >= 3 ? "3 failures in a row" : "Trial failed"}: Circuit Breaker OPEN to prevent cascading failure`), "bad"); }
+        else st.log(B(`❌ Gọi Payment lỗi (${fails}/3), chờ timeout tốn tài nguyên`, `❌ Payment call failed (${fails}/3), timeouts waste resources`), "bad");
+        await st.send(["order", "gw", "client"], { color: C.bad, label: "error" }); return;
+      }
+      if (cb === "HALF-OPEN") { setCB("CLOSED"); st.log(B("🟢 Payment đã ổn: Circuit Breaker đóng lại (CLOSED)", "🟢 Payment healthy: Circuit Breaker CLOSED again"), "ok"); }
+      fails = 0;
+      await st.send(["order", "gw", "client"], { color: C.ok, label: "201 Created" }); ok++; st.stat("ok", ok);
+      if (Math.random() < .5) st.log(B("✅ Đặt hàng thành công: Gateway → Order → Payment, mỗi service ghi vào DB riêng của nó", "✅ Order placed: Gateway → Order → Payment, each service writing to its own DB"), "ok");
+    }
+    ui.on("buy", buy);
+    ui.on("kill", () => { st.setDown("pay", true); st.log(B("💥 Payment sập. Các service khác (User, Product) vẫn chạy bình thường: lỗi được cô lập.", "💥 Payment is down. Other services (User, Product) keep working: the failure is isolated."), "bad"); });
+    ui.on("fix", () => { st.setDown("pay", false); st.log(B("🔧 Payment chạy lại. Circuit Breaker sẽ tự thử lại sau thời gian chờ.", "🔧 Payment is back. The Circuit Breaker will retry after its cool-down."), "ok"); });
+    ui.on("scale", async () => {
+      if (prods.length > 1) return; prods = ["product", "p2", "p3"];
+      ["p2", "p3"].forEach((p) => { st.show(p); st.showEdge("gw", p); st.showEdge(p, "pdb"); });
+      st.log(B("📈 Chỉ scale Product (đang nóng nhất) lên 3 instance; các instance mới đăng ký với Registry", "📈 Only Product (the hot one) scales to 3 instances; new instances register with the Registry"), "ok");
+      await Promise.all(["p2", "p3"].map((p) => st.send([p, "gw", "reg"], { color: "#64748b", r: 5, label: "register" })));
+    });
+    st.loop(async () => { await view(); await st.wait(250); await buy(); await st.wait(250); if (Math.random() < .5) await profile(); await st.wait(600); });
+    st.every(700, () => view());
+  },
+  notes: [
+    { t: B("💡 Ý tưởng", "💡 Idea"), li: [B("Chia hệ thống thành nhiều service nhỏ theo nghiệp vụ; mỗi service có DB riêng, deploy và scale độc lập.", "Split the system into small business-aligned services; each owns its DB and deploys/scales independently."), B("API Gateway là cửa vào duy nhất; Registry giúp các service tìm nhau; Circuit Breaker chặn lỗi dây chuyền.", "API Gateway is the single entry; the Registry lets services find each other; the Circuit Breaker stops cascading failures.")] },
+    { t: B("🔁 Circuit Breaker: 3 trạng thái", "🔁 Circuit Breaker: 3 states"), li: [B("CLOSED: gọi bình thường, đếm lỗi.", "CLOSED: calls flow, failures are counted."), B("OPEN: quá ngưỡng lỗi thì ngắt, trả fallback ngay (fail fast).", "OPEN: past the threshold, cut off and return a fallback immediately (fail fast)."), B("HALF-OPEN: sau thời gian chờ, thử vài request; thành công thì CLOSED.", "HALF-OPEN: after cool-down, try a few requests; success means CLOSED.")] },
+    { t: B("🌍 Ví dụ thực tế", "🌍 Real-world"), real: 1, li: [B("Netflix là ví dụ kinh điển: hơn 1.000 microservice, Zuul làm API gateway, Eureka làm service discovery, Hystrix (circuit breaker trong Netflix OSS).", "Netflix is the classic case: 1,000+ microservices, Zuul as API gateway, Eureka for discovery, Hystrix (circuit breaker in Netflix OSS)."), B("Trong Spring Boot ngày nay: Spring Cloud Gateway + Resilience4j.", "In today's Spring Boot: Spring Cloud Gateway + Resilience4j.")] },
+    { t: B("📝 Mẹo thi", "📝 Exam tip"), exam: 1, li: [B("Circuit Breaker là tactic Availability (Recover from faults). Microservices đổi lấy độ phức tạp vận hành, giao dịch phân tán (Saga).", "Circuit Breaker is an availability tactic (recover from faults). Microservices trade for operational complexity and distributed transactions (Saga).")] },
+  ],
+});
+
+/* 7. Load balancer + heartbeat */
+SIMS.push({
+  id: "lb", icon: "⚖️", c: "#059669", h: 480,
+  title: B("Load Balancer + Heartbeat + Redundancy", "Load Balancer + Heartbeat + Redundancy"),
+  tag: B("Các web server gửi heartbeat về LB. Tắt một server: LB phát hiện sau vài nhịp và tự chuyển hướng.", "Web servers send heartbeats to the LB. Kill one: the LB notices after a few beats and reroutes."),
+  qa: ["Availability ↑", "Performance ↑", "Scale out", "Stateless"],
+  nodes: [
+    { id: "users", x: 85, y: 240, w: 140, label: "Người dùng", sub: "hàng triệu", icon: "👥", kind: "user" },
+    { id: "lb", x: 300, y: 240, w: 170, h: 84, label: "Load Balancer", sub: "round-robin", icon: "⚖️", kind: "gw" },
+    { id: "s1", x: 600, y: 65, w: 170, label: "Web server 1", sub: "stateless", icon: "🖥️", kind: "ok" },
+    { id: "s2", x: 600, y: 180, w: 170, label: "Web server 2", sub: "stateless", icon: "🖥️", kind: "ok" },
+    { id: "s3", x: 600, y: 295, w: 170, label: "Web server 3", sub: "stateless", icon: "🖥️", kind: "ok" },
+    { id: "s4", x: 600, y: 410, w: 170, label: "Web server 4", sub: "mới thêm", icon: "🖥️", kind: "ok", hidden: 1 },
+    { id: "redis", x: 890, y: 240, w: 150, label: "Session store", sub: "Redis", icon: "🧠", kind: "cache" },
+  ],
+  edges: [["users", "lb"], ["lb", "s1"], ["lb", "s2"], ["lb", "s3"], ["lb", "s4", { hidden: 1 }], ["s1", "redis"], ["s2", "redis"], ["s3", "redis"], ["s4", "redis", { hidden: 1 }]],
+  buttons: [
+    { id: "kill", kind: "danger", label: B("💥 Tắt Web server 2", "💥 Kill Web server 2") },
+    { id: "fix", kind: "ok", label: B("🔧 Bật lại server 2", "🔧 Restart server 2") },
+    { id: "add", kind: "ok", label: B("➕ Thêm server 4 (scale out)", "➕ Add server 4 (scale out)") },
+  ],
+  hud: [["ok", B("Thành công", "Succeeded")], ["fail", B("Lỗi", "Errors")], ["alive", B("LB thấy còn sống", "LB sees alive")]],
+  run(st, ui) {
+    let servers = ["s1", "s2", "s3"], ok = 0, fail = 0, rr = 0; const last = {}, alive = {};
+    servers.forEach((s) => { last[s] = 0; alive[s] = true; st.badge(s, "UP", "#059669"); });
+    const updAlive = () => st.stat("alive", servers.filter((s) => alive[s]).length + "/" + servers.length);
+    updAlive();
+    st.every(1000, () => servers.forEach((s) => {
+      if (!st.nodes[s].down) st.send([s, "lb"], { color: "#34d399", r: 3.5, speed: 1.8, dwell: 0 }).then(() => {
+        last[s] = st.now;
+        if (!alive[s]) { alive[s] = true; st.badge(s, "UP", "#059669"); updAlive(); st.log(B(`💚 LB nhận lại heartbeat từ ${st.nodes[s].label}, đưa trở lại vòng phân phối`, `💚 LB receives heartbeats from ${st.nodes[s].label} again, back in rotation`), "ok"); }
+      });
+    }));
+    st.every(500, () => servers.forEach((s) => {
+      if (alive[s] && st.now - last[s] > 3200) { alive[s] = false; st.badge(s, "DOWN", "#e11d48"); updAlive(); st.log(B(`🚫 Mất 3 heartbeat liên tiếp: LB đánh dấu ${st.nodes[s].label} DOWN và ngừng gửi request tới đó`, `🚫 3 heartbeats missed: LB marks ${st.nodes[s].label} DOWN and stops routing to it`), "bad"); }
+    }));
+    async function req() {
+      const pool = servers.filter((s) => alive[s]); if (!pool.length) return;
+      const s = pool[rr++ % pool.length];
+      await st.send(["users", "lb"], { color: C.req, r: 6, dwell: 0 });
+      const r = await st.send(["lb", s, "redis", s, "lb", "users"], { color: C.req, r: 6, dwell: 50, onHop: (id, i) => { } });
+      if (r) { ok++; st.stat("ok", ok); } else { fail++; st.stat("fail", fail); st.send(["lb", "users"], { color: C.bad, r: 6, label: "502" }); }
+    }
+    st.every(450, req);
+    ui.on("kill", () => { st.setDown("s2", true); st.log(B("💥 Web server 2 chết. Trong vài giây đầu LB chưa biết nên vài request bị lỗi...", "💥 Web server 2 died. For a few seconds the LB doesn't know, so some requests fail..."), "bad"); });
+    ui.on("fix", () => { st.setDown("s2", false); st.log(B("🔧 Server 2 khởi động lại, bắt đầu gửi heartbeat", "🔧 Server 2 restarted, heartbeats resume"), "info"); });
+    ui.on("add", () => {
+      if (servers.includes("s4")) return; servers.push("s4"); last.s4 = st.now; alive.s4 = true; st.badge("s4", "UP", "#059669"); updAlive();
+      st.show("s4"); st.showEdge("lb", "s4"); st.showEdge("s4", "redis");
+      st.log(B("➕ Thêm server 4. Vì server stateless (session nằm ở Redis), LB chia tải cho nó ngay.", "➕ Server 4 added. Since servers are stateless (sessions live in Redis), the LB uses it immediately."), "ok");
+    });
+  },
+  notes: [
+    { t: B("💡 Ý tưởng", "💡 Idea"), li: [B("Nhiều server giống nhau sau Load Balancer (redundancy). Server stateless, session lưu ở Redis, nên request nào tới server nào cũng được.", "Identical servers behind a Load Balancer (redundancy). Servers are stateless with sessions in Redis, so any server can serve any request."), B("Heartbeat: server định kỳ báo \"còn sống\". Mất nhịp thì LB loại server khỏi vòng phân phối.", "Heartbeat: servers periodically say \"I'm alive\". Missed beats mean the LB removes them from rotation.")] },
+    { t: B("✅ Liên hệ tactics SWD392", "✅ SWD392 tactics"), li: [B("Availability: Heartbeat (Detect faults), Active redundancy, Removal from service.", "Availability: Heartbeat (detect faults), active redundancy, removal from service."), B("Performance: Maintain multiple copies of computations, Increase resources (scale out).", "Performance: maintain multiple copies of computations, increase resources (scale out).")] },
+    { t: B("🌍 Ví dụ thực tế", "🌍 Real-world"), real: 1, li: [B("Web tier của Facebook xử lý request theo kiểu stateless, nằm sau các tầng load balancer.", "Facebook's web tier processes requests statelessly behind load-balancing tiers."), B("AWS ALB, Nginx, Kubernetes Service đều có health check giống heartbeat / ping-echo.", "AWS ALB, Nginx and Kubernetes Services all use health checks like heartbeat / ping-echo.")] },
+    { t: B("📝 Mẹo thi", "📝 Exam tip"), exam: 1, li: [B("Ping/Echo: monitor hỏi, component trả lời. Heartbeat: component tự gửi định kỳ.", "Ping/Echo: the monitor asks, the component answers. Heartbeat: the component reports on its own schedule.")] },
+  ],
+});
+
+/* 8. Cache-aside */
+SIMS.push({
+  id: "cache", icon: "⚡", c: "#dc2626",
+  title: B("Cache-Aside (Redis / Memcached)", "Cache-Aside (Redis / Memcached)"),
+  tag: B("Đọc cache trước: trúng (hit) thì cực nhanh, trượt (miss) thì đọc DB rồi lưu vào cache.", "Read the cache first: a hit is lightning fast; a miss reads the DB, then fills the cache."),
+  qa: ["Performance ↑↑", "Tải DB ↓", "Dữ liệu có thể cũ"],
+  nodes: [
+    { id: "app", x: 140, y: 220, w: 170, h: 70, label: "Application", sub: "Product Service", icon: "⚙️" },
+    { id: "cache", x: 470, y: 90, w: 210, h: 70, label: "Cache", sub: "RAM · ~1 ms", icon: "⚡", kind: "cache" },
+    { id: "db", x: 470, y: 350, w: 210, h: 70, label: "Database", sub: "Disk · ~20-50 ms", icon: "🛢️", kind: "db" },
+    { id: "panel", x: 830, y: 220, w: 270, h: 370, label: "", kind: "panel" },
+  ],
+  edges: [["app", "cache"], ["app", "db"], ["cache", "panel", { dash: 1 }]],
+  buttons: [
+    { id: "flush", kind: "danger", label: B("🧹 Xóa sạch cache (cold start)", "🧹 Flush cache (cold start)") },
+    { id: "upd", kind: "primary", label: B("✏️ Cập nhật giá sản phẩm #1", "✏️ Update product #1 price") },
+    { id: "ttl", kind: "ok", label: B("⏱ Đổi TTL ngắn / dài", "⏱ Toggle short / long TTL") },
+  ],
+  hud: [["hit", B("Tỉ lệ hit", "Hit rate")], ["lat", B("Độ trễ TB (ms)", "Avg latency (ms)")], ["dbq", B("Truy vấn DB", "DB queries")]],
+  run(st, ui) {
+    const cache = new Map(); let hits = 0, total = 0, dbq = 0, lat = 0, ttl = 12000;
+    const W = [40, 20, 12, 8, 6, 5, 5, 4];
+    const pickKey = () => { let r = Math.random() * 100; for (let i = 0; i < W.length; i++) { r -= W[i]; if (r <= 0) return "product:" + (i + 1); } return "product:8"; };
+    const gp = st.nodes.panel.g;
+    const title = el("text", { x: -120, y: -158, class: "nl" }, gp); title.textContent = "🗂 Nội dung cache / keys";
+    const rows = []; for (let i = 0; i < 8; i++) {
+      const g = el("g", { transform: `translate(-120,${-125 + i * 38})` }, gp);
+      const t = el("text", { x: 0, y: 4, class: "ns", style: "font-family:JetBrains Mono,monospace;font-size:12px" }, g);
+      el("rect", { x: 120, y: -5, width: 110, height: 8, rx: 4, class: "lbg" }, g);
+      const bar = el("rect", { x: 120, y: -5, width: 0, height: 8, rx: 4, fill: "#dc2626" }, g);
+      rows.push({ t, bar });
+    }
+    function render() {
+      const now = st.now; [...cache].forEach(([k, exp]) => { if (exp < now) cache.delete(k); });
+      const ks = [...cache.keys()].sort();
+      rows.forEach((r, i) => { const k = ks[i]; if (k) { r.t.textContent = k; r.bar.setAttribute("width", 110 * Math.max(0, (cache.get(k) - now) / ttl)); } else { r.t.textContent = "·"; r.bar.setAttribute("width", 0); } });
+    }
+    st.every(200, render);
+    const upd = (ms, hit) => { total++; if (hit) hits++; lat = lat ? lat * .9 + ms * .1 : ms; st.stat("hit", Math.round(hits / total * 100) + "%"); st.stat("lat", lat.toFixed(1)); };
+    async function read() {
+      const k = pickKey();
+      await st.send(["app", "cache"], { color: C.req, r: 6, dwell: 0, speed: 1.6 });
+      const exp = cache.get(k);
+      if (exp && exp > st.now) { await st.send(["cache", "app"], { color: C.ok, r: 6, speed: 1.6, label: "HIT" }); upd(1, true); return; }
+      st.flash("cache");
+      await st.send(["cache", "app"], { color: C.bad, r: 6, speed: 1.6, label: "MISS" });
+      dbq++; st.stat("dbq", dbq);
+      await st.send(["app", "db", "app"], { color: C.data, r: 6, speed: .6, dwell: 420, label: k.replace("product:", "#") });
+      await st.send(["app", "cache"], { color: "#f59e0b", r: 5, speed: 1.6, label: "SET" });
+      cache.set(k, st.now + ttl); render(); upd(35, false);
+    }
+    st.every(380, read);
+    ui.on("flush", () => { cache.clear(); render(); st.log(B("🧹 Cache trống: mọi request đều miss và đổ vào DB (cold start / cache stampede)", "🧹 Empty cache: every request misses and hits the DB (cold start / cache stampede)"), "bad"); });
+    ui.on("upd", async () => {
+      st.log(B("✏️ Ghi giá mới vào DB, sau đó XÓA key product:1 trong cache để lần đọc sau lấy dữ liệu mới", "✏️ Write the new price to the DB, then DELETE product:1 from cache so the next read is fresh"), "info");
+      await st.send(["app", "db"], { color: C.req, label: "UPDATE", speed: .8, dwell: 200 });
+      await st.send(["db", "app", "cache"], { color: C.bad, label: "DEL product:1", dwell: 0 }); cache.delete("product:1"); render();
+      st.log(B("Nếu quên xóa cache, người dùng sẽ thấy giá cũ cho tới khi TTL hết hạn: đó là dữ liệu stale.", "Forget to invalidate and users see the old price until the TTL expires: stale data."), "warn");
+    });
+    ui.on("ttl", () => { ttl = ttl === 12000 ? 3000 : 12000; st.log(ttl === 3000 ? B("⏱ TTL ngắn (3s): dữ liệu tươi hơn nhưng miss nhiều hơn", "⏱ Short TTL (3s): fresher data but more misses") : B("⏱ TTL dài (12s): hit nhiều hơn nhưng dữ liệu có thể cũ lâu hơn", "⏱ Long TTL (12s): more hits but data may be stale longer"), "info"); });
+    st.log(B("Sản phẩm #1, #2 được xem nhiều nhất nên nằm trong cache gần như liên tục", "Products #1 and #2 are the most viewed, so they stay cached almost permanently"), "info");
+  },
+  notes: [
+    { t: B("💡 Ý tưởng", "💡 Idea"), li: [B("Đọc: hỏi cache → hit thì trả ngay; miss thì đọc DB rồi SET vào cache kèm TTL.", "Read: ask the cache → hit returns at once; miss reads the DB then SETs the cache with a TTL."), B("Ghi: cập nhật DB rồi xóa (invalidate) key trong cache.", "Write: update the DB, then invalidate the cache key.")] },
+    { t: B("✅ Ưu / ❌ Nhược", "✅ Pros / ❌ Cons"), li: [B("✅ Giảm độ trễ đáng kể, giảm tải DB với dữ liệu đọc nhiều.", "✅ Cuts latency dramatically and offloads the DB for read-heavy data."), B("❌ Dữ liệu có thể cũ; invalidation khó; cache trống đột ngột thì DB bị dồn tải.", "❌ Possible stale data; invalidation is hard; a sudden empty cache floods the DB.")] },
+    { t: B("🌍 Ví dụ thực tế", "🌍 Real-world"), real: 1, li: [B("Facebook ban đầu dùng memcache làm lookaside cache trước MySQL; về sau xây TAO, một kho dữ liệu đồ thị có cache riêng, tối ưu cho đọc.", "Facebook originally used memcache as a lookaside cache in front of MySQL; it later built TAO, a read-optimised graph store with its own cache."), B("Netflix dùng EVCache (xây trên Memcached) để cache trang chủ và gợi ý cá nhân.", "Netflix uses EVCache (built on Memcached) to cache home pages and personal recommendations.")] },
+    { t: B("📝 Mẹo thi", "📝 Exam tip"), exam: 1, li: [B("Cache là tactic Performance: \"Maintain multiple copies of data\".", "Caching is the performance tactic \"maintain multiple copies of data\".")] },
+  ],
+});
+
+/* 9. CAP */
+SIMS.push({
+  id: "cap", icon: "✂️", c: "#c026d3", h: 420,
+  title: B("Định lý CAP: khi mạng bị chia cắt", "CAP theorem: when the network splits"),
+  tag: B("Hai bản sao dữ liệu ở hai nơi. Cắt mạng giữa chúng rồi chọn CP (nhất quán) hoặc AP (sẵn sàng).", "Two replicas in two places. Cut the link, then choose CP (consistent) or AP (available)."),
+  qa: ["Consistency", "Availability", "Partition tolerance"],
+  zones: [{ x: 210, y: 120, w: 240, h: 200, label: "Data center Hà Nội", color: "#c026d3" }, { x: 550, y: 120, w: 240, h: 200, label: "Data center TP.HCM", color: "#c026d3" }],
+  nodes: [
+    { id: "c1", x: 90, y: 220, w: 130, label: "Client 1", sub: "ghi dữ liệu", icon: "✍️", kind: "user" },
+    { id: "A", x: 330, y: 230, w: 190, h: 80, label: "Replica A", sub: "số dư = 100", icon: "🗄️", kind: "ok" },
+    { id: "B", x: 670, y: 230, w: 190, h: 80, label: "Replica B", sub: "số dư = 100", icon: "🗄️", kind: "ok" },
+    { id: "c2", x: 910, y: 220, w: 130, label: "Client 2", sub: "đọc dữ liệu", icon: "👀", kind: "user" },
+    { id: "mid", x: 500, y: 230, w: 1, h: 1, label: "", kind: "note" },
+  ],
+  edges: [["c1", "A"], ["A", "B"], ["B", "c2"]],
+  buttons: [
+    { id: "w", kind: "primary", label: B("✍️ Client 1 nạp +10", "✍️ Client 1 deposits +10") },
+    { id: "r", kind: "primary", label: B("👀 Client 2 đọc số dư", "👀 Client 2 reads balance") },
+    { id: "cut", kind: "danger", label: B("✂️ Cắt mạng (partition)", "✂️ Cut network (partition)") },
+    { id: "heal", kind: "ok", label: B("🔗 Nối lại mạng", "🔗 Heal network") },
+    { id: "mode", kind: "", label: B("🔀 Đổi chế độ CP ⇄ AP", "🔀 Switch CP ⇄ AP") },
+  ],
+  hud: [["mode", B("Chế độ", "Mode")], ["net", B("Mạng", "Network")], ["a", B("A", "A")], ["b", B("B", "B")]],
+  run(st, ui) {
+    let a = 100, b = 100, cut = false, mode = "CP", pending = false;
+    st.nodes.mid.down = false;
+    const draw = () => { st.setSub("A", "số dư = " + a); st.setSub("B", "số dư = " + b + (b !== a ? " (cũ)" : "")); st.stat("a", a); st.stat("b", b); st.stat("mode", mode); st.stat("net", cut ? "✂️ partition" : "🔗 OK"); st.badge("A", mode, mode === "CP" ? "#2563eb" : "#d97706"); st.badge("B", mode, mode === "CP" ? "#2563eb" : "#d97706"); };
+    draw();
+    async function write() {
+      await st.send(["c1", "A"], { color: C.req, label: "+10" });
+      if (!cut) {
+        a += 10; draw(); await st.send(["A", "B"], { color: C.data, label: "replicate" }); b = a; draw();
+        await st.send(["B", "A", "c1"], { color: C.ok, label: "OK", dwell: 60 });
+        st.log(B("✅ Mạng tốt: ghi vào A, đồng bộ sang B rồi mới trả OK. Có cả C và A.", "✅ Healthy network: write to A, replicate to B, then OK. Both C and A hold."), "ok"); return;
+      }
+      if (mode === "CP") {
+        await st.send(["A", "mid"], { color: C.data, label: "replicate" }); st.fx(500, 230, "burst");
+        await st.send(["A", "c1"], { color: C.bad, label: "REJECT" });
+        st.log(B("⛔ CP: không đồng bộ được sang B nên TỪ CHỐI ghi. Dữ liệu luôn đúng nhưng mất tính sẵn sàng.", "⛔ CP: cannot replicate to B, so the write is REJECTED. Data stays correct but availability is lost."), "bad");
+      } else {
+        a += 10; pending = true; draw();
+        await st.send(["A", "c1"], { color: C.ok, label: "OK" });
+        st.log(B("🟠 AP: A nhận ghi ngay dù không báo được B. Hệ thống vẫn sẵn sàng nhưng A và B đang lệch nhau.", "🟠 AP: A accepts the write without reaching B. Still available, but A and B now disagree."), "warn");
+      }
+    }
+    async function read() {
+      await st.send(["c2", "B"], { color: C.req, label: "GET" });
+      if (cut && mode === "CP") { await st.send(["B", "c2"], { color: C.bad, label: "503" }); st.log(B("⛔ CP: B không chắc dữ liệu mới nhất nên từ chối trả lời", "⛔ CP: B can't guarantee fresh data, so it refuses to answer"), "bad"); return; }
+      const stale = b !== a;
+      await st.send(["B", "c2"], { color: stale ? C.warn : C.ok, label: String(b) });
+      st.log(stale ? B(`🟠 Client 2 đọc được ${b} trong khi giá trị đúng là ${a}: dữ liệu cũ (stale)`, `🟠 Client 2 reads ${b} while the true value is ${a}: stale data`) : B(`✅ Client 2 đọc được ${b} (đúng)`, `✅ Client 2 reads ${b} (correct)`), stale ? "warn" : "ok");
+    }
+    ui.on("w", write); ui.on("r", read);
+    ui.on("cut", () => { cut = true; st.edgeClass("A", "B", "cut", true); st.nodes.mid.down = true; draw(); st.log(B("✂️ Đứt cáp giữa hai data center: đây là Partition (P). Giờ phải chọn C hoặc A.", "✂️ The link between data centers is cut: a Partition (P). Now choose C or A."), "bad"); });
+    ui.on("heal", async () => {
+      cut = false; st.edgeClass("A", "B", "cut", false); st.nodes.mid.down = false; draw();
+      if (pending) { st.log(B("🔗 Mạng nối lại: A đồng bộ phần chênh lệch sang B (eventual consistency)", "🔗 Network healed: A syncs the difference to B (eventual consistency)"), "ok"); await st.send(["A", "B"], { color: C.data, label: "sync" }); b = a; pending = false; draw(); }
+      else st.log(B("🔗 Mạng nối lại", "🔗 Network healed"), "ok");
+    });
+    ui.on("mode", () => { mode = mode === "CP" ? "AP" : "CP"; draw(); st.log(mode === "CP" ? B("🔵 Chế độ CP: ưu tiên đúng dữ liệu (ngân hàng, tồn kho, đặt vé)", "🔵 CP mode: correctness first (banking, inventory, ticketing)") : B("🟠 Chế độ AP: ưu tiên luôn phản hồi (lượt like, bình luận, giỏ hàng)", "🟠 AP mode: always respond (likes, comments, shopping carts)"), "info"); });
+    let step = 0;
+    st.loop(async () => {
+      const s = step++ % 10;
+      if (s === 3) await ui.fire("cut"); else if (s === 7) await ui.fire("heal");
+      else if (s % 2 === 0) await write(); else await read();
+      if (s === 9) await ui.fire("mode");
+      await st.wait(1300);
+    });
+  },
+  notes: [
+    { t: B("💡 Ý tưởng", "💡 Idea"), li: [B("Khi có Partition (mạng chia cắt), hệ phân tán chỉ giữ được Consistency hoặc Availability, không thể cả hai.", "During a Partition, a distributed system can keep either Consistency or Availability, not both."), B("Partition là chuyện sẽ xảy ra, nên thực tế là chọn CP hay AP cho từng loại dữ liệu.", "Partitions will happen, so in practice you choose CP or AP per kind of data.")] },
+    { t: B("✅ Chọn thế nào", "✅ How to choose"), li: [B("CP: số dư ngân hàng, tồn kho, ghế máy bay. Thà báo lỗi còn hơn sai.", "CP: bank balances, inventory, airline seats. Better an error than a wrong answer."), B("AP: lượt like, bình luận, news feed. Lệch vài giây vẫn chấp nhận được.", "AP: likes, comments, news feeds. A few seconds of drift is acceptable.")] },
+    { t: B("🌍 Ví dụ thực tế", "🌍 Real-world"), real: 1, li: [B("TAO của Facebook được mô tả là kho dữ liệu đồ thị phân tán theo địa lý, nhất quán sau (eventually consistent), tối ưu cho đọc. Nghiêng về AP cho dữ liệu mạng xã hội.", "Facebook describes TAO as a geographically distributed, eventually consistent graph store optimised for reads. It leans AP for social data."), B("Core banking chọn CP: giao dịch phải nhất quán.", "Core banking chooses CP: transactions must be consistent.")] },
+    { t: B("📝 Mẹo thi", "📝 Exam tip"), exam: 1, li: [B("CAP là ví dụ điển hình của trade-off Availability ↔ Consistency.", "CAP is the textbook availability ↔ consistency trade-off.")] },
+  ],
+});
+
+/* 10. Saga */
+SIMS.push({
+  id: "saga", icon: "🔄", c: "#ea580c", h: 480,
+  title: B("Saga: giao dịch phân tán có bù trừ", "Saga: distributed transaction with compensation"),
+  tag: B("Một đơn hàng chạy qua 4 service. Bật \"Kho hết hàng\" để xem các bước bù trừ chạy ngược.", "One order spans 4 services. Turn on \"Out of stock\" to watch compensations run backwards."),
+  qa: ["Consistency (eventual)", "Availability ↑", "Không dùng 2PC"],
+  nodes: [
+    { id: "client", x: 80, y: 240, w: 130, label: "Khách hàng", sub: "đặt hàng", icon: "🛍️", kind: "user" },
+    { id: "orch", x: 320, y: 240, w: 200, h: 90, label: "Saga Orchestrator", sub: "điều phối từng bước", icon: "🎼", kind: "gw" },
+    { id: "order", x: 690, y: 60, w: 190, label: "Order Service", sub: "—", icon: "🧾" },
+    { id: "pay", x: 690, y: 180, w: 190, label: "Payment", sub: "—", icon: "💳" },
+    { id: "inv", x: 690, y: 300, w: 190, label: "Inventory", sub: "—", icon: "📦" },
+    { id: "ship", x: 690, y: 420, w: 190, label: "Shipping", sub: "—", icon: "🚚" },
+  ],
+  edges: [["client", "orch"], ["orch", "order"], ["orch", "pay"], ["orch", "inv"], ["orch", "ship"]],
+  buttons: [
+    { id: "run", kind: "primary", label: B("🛍️ Đặt hàng", "🛍️ Place order") },
+    { id: "oos", kind: "danger", label: B("📦 Bật / tắt \"Kho hết hàng\"", "📦 Toggle \"Out of stock\"") },
+  ],
+  hud: [["ok", B("Đơn thành công", "Completed")], ["comp", B("Đơn bị bù trừ", "Compensated")], ["stock", B("Kho", "Stock")]],
+  run(st, ui) {
+    let ok = 0, comp = 0, oos = false, busy = false; st.stat("stock", "OK");
+    const S = (id, s, c) => { st.setSub(id, s); st.badge(id, s, c); };
+    async function step(id, label, color = C.req) { return st.send(["orch", id, "orch"], { color, label, dwell: 260 }); }
+    async function run() {
+      if (busy) return; busy = true;
+      ["order", "pay", "inv", "ship"].forEach((i) => S(i, "—", "#94a3b8"));
+      await st.send(["client", "orch"], { color: C.req, label: "Đặt hàng" });
+      st.log(B("1️⃣ Tạo đơn (PENDING)", "1️⃣ Create order (PENDING)")); await step("order", "create"); S("order", "PENDING", "#d97706");
+      st.log(B("2️⃣ Trừ tiền 500.000đ", "2️⃣ Charge 500,000 VND")); await step("pay", "charge"); S("pay", "PAID", "#059669");
+      st.log(B("3️⃣ Giữ hàng trong kho", "3️⃣ Reserve stock"));
+      if (oos) {
+        await st.send(["orch", "inv"], { color: C.req, label: "reserve" }); S("inv", "HẾT HÀNG", "#e11d48"); st.flash("inv");
+        await st.send(["inv", "orch"], { color: C.bad, label: "FAIL" });
+        st.log(B("❌ Kho hết hàng. Không có transaction chung để rollback, nên Saga chạy các bước BÙ TRỪ theo thứ tự ngược.", "❌ Out of stock. There's no global transaction to roll back, so the Saga runs COMPENSATING steps in reverse."), "bad");
+        await step("pay", "refund", C.warn); S("pay", "REFUNDED", "#d97706"); st.log(B("↩️ Bù trừ bước 2: hoàn tiền", "↩️ Compensate step 2: refund"), "warn");
+        await step("order", "cancel", C.warn); S("order", "CANCELLED", "#e11d48"); st.log(B("↩️ Bù trừ bước 1: hủy đơn", "↩️ Compensate step 1: cancel order"), "warn");
+        await st.send(["orch", "client"], { color: C.warn, label: "Đã hoàn tiền" }); comp++; st.stat("comp", comp);
+      } else {
+        await step("inv", "reserve"); S("inv", "RESERVED", "#059669");
+        st.log(B("4️⃣ Tạo vận đơn", "4️⃣ Create shipment")); await step("ship", "create"); S("ship", "SHIPPING", "#059669");
+        await step("order", "confirm"); S("order", "CONFIRMED", "#059669");
+        await st.send(["orch", "client"], { color: C.ok, label: "✅" }); ok++; st.stat("ok", ok);
+        st.log(B("✅ Tất cả các bước thành công. Đơn hàng được xác nhận.", "✅ Every step succeeded. Order confirmed."), "ok");
+      }
+      busy = false;
+    }
+    ui.on("run", run);
+    ui.on("oos", () => { oos = !oos; st.stat("stock", oos ? "HẾT" : "OK"); st.log(oos ? B("📦 Kho đã hết hàng: đơn tiếp theo sẽ thất bại ở bước 3", "📦 Stock depleted: the next order will fail at step 3") : B("📦 Kho đã có hàng trở lại", "📦 Stock replenished"), oos ? "warn" : "ok"); });
+    let k = 0; st.loop(async () => { if (k++ % 3 === 2) { oos = !oos; st.stat("stock", oos ? "HẾT" : "OK"); } await run(); await st.wait(1800); });
+  },
+  notes: [
+    { t: B("💡 Ý tưởng", "💡 Idea"), li: [B("Mỗi service có DB riêng nên không có một transaction ACID chung. Saga là chuỗi transaction cục bộ; mỗi bước có hành động bù trừ.", "Each service owns its DB, so there's no single ACID transaction. A Saga is a chain of local transactions, each with a compensating action."), B("Orchestration (như mô phỏng): một bộ điều phối ra lệnh. Choreography: các service tự nghe sự kiện của nhau.", "Orchestration (shown here): a coordinator issues commands. Choreography: services react to each other's events.")] },
+    { t: B("✅ Ưu / ❌ Nhược", "✅ Pros / ❌ Cons"), li: [B("✅ Không khóa tài nguyên lâu như 2PC; service độc lập.", "✅ No long locks like 2PC; services stay independent."), B("❌ Chỉ nhất quán sau (eventual); phải thiết kế bước bù trừ cẩn thận, xử lý lặp (idempotent).", "❌ Only eventually consistent; compensations must be designed carefully and be idempotent.")] },
+    { t: B("🌍 Ví dụ thực tế", "🌍 Real-world"), real: 1, li: [B("Đặt hàng trên sàn TMĐT: tạo đơn → thanh toán → giữ hàng → giao vận.", "E-commerce checkout: create order → pay → reserve stock → ship."), B("Đặt combo vé máy bay + khách sạn: hết phòng thì hủy vé và hoàn tiền.", "Booking a flight + hotel bundle: no room means cancel the flight and refund.")] },
+    { t: B("📝 Mẹo thi", "📝 Exam tip"), exam: 1, li: [B("\"Giao dịch qua nhiều service, mỗi service một DB\" thì chọn Saga.", "\"Transaction across services, each with its own DB\" points to Saga.")] },
+  ],
+});
+
+/* 11. CQRS */
+SIMS.push({
+  id: "cqrs", icon: "🔀", c: "#2563eb",
+  title: B("CQRS: tách đường Ghi và đường Đọc", "CQRS: separate write and read paths"),
+  tag: B("Ghi vào DB chuẩn hóa, đồng bộ qua event sang DB đọc. Tăng độ trễ đồng bộ để thấy dữ liệu cũ.", "Writes go to a normalised DB and flow via events into a read DB. Increase the lag to see stale reads."),
+  qa: ["Performance (read) ↑", "Scalability ↑", "Eventual consistency"],
+  nodes: [
+    { id: "user", x: 85, y: 220, w: 140, label: "Người dùng", icon: "👤", kind: "user" },
+    { id: "cmd", x: 320, y: 90, w: 180, label: "Command API", sub: "POST / PUT", icon: "✍️", kind: "l2" },
+    { id: "qry", x: 320, y: 350, w: 180, label: "Query API", sub: "GET", icon: "🔎", kind: "l1" },
+    { id: "wdb", x: 620, y: 90, w: 190, label: "Write DB", sub: "giá = 100k (v1)", icon: "🛢️", kind: "db" },
+    { id: "bus", x: 620, y: 220, w: 150, h: 48, label: "Event bus", sub: "Kafka", icon: "📨", kind: "broker" },
+    { id: "rdb", x: 880, y: 350, w: 190, label: "Read DB", sub: "giá = 100k (v1)", icon: "⚡", kind: "cache" },
+  ],
+  edges: [["user", "cmd"], ["user", "qry"], ["cmd", "wdb"], ["wdb", "bus"], ["bus", "rdb"], ["qry", "rdb"]],
+  buttons: [
+    { id: "w", kind: "primary", label: B("✍️ Đổi giá sản phẩm", "✍️ Change product price") },
+    { id: "r", kind: "primary", label: B("🔎 Đọc giá", "🔎 Read price") },
+    { id: "lag", kind: "danger", label: B("🐢 Độ trễ đồng bộ: thấp / cao", "🐢 Sync lag: low / high") },
+  ],
+  hud: [["wv", B("Phiên bản ghi", "Write version")], ["rv", B("Phiên bản đọc", "Read version")], ["lag", B("Độ trễ đồng bộ", "Sync lag")]],
+  run(st, ui) {
+    let wv = 1, rv = 1, price = 100, rprice = 100, lag = 300;
+    const draw = () => { st.setSub("wdb", `giá = ${price}k (v${wv})`); st.setSub("rdb", `giá = ${rprice}k (v${rv})`); st.stat("wv", "v" + wv); st.stat("rv", "v" + rv); st.stat("lag", lag + " ms"); };
+    draw();
+    async function write() {
+      const np = 90 + Math.floor(Math.random() * 40);
+      await st.send(["user", "cmd", "wdb"], { color: C.req, label: "price=" + np + "k" }); price = np; wv++; draw(); st.flash("wdb");
+      st.log(B(`✍️ Command ghi giá mới ${np}k vào Write DB (v${wv}), rồi phát sự kiện PriceChanged`, `✍️ Command writes new price ${np}k to the Write DB (v${wv}), then emits PriceChanged`), "info");
+      const v = wv, p = np;
+      st.send(["wdb", "bus"], { color: C.ev, label: "PriceChanged" }).then(() => st.wait(lag)).then(() => st.send(["bus", "rdb"], { color: C.ev })).then(() => { if (v > rv) { rv = v; rprice = p; draw(); st.flash("rdb"); } });
+    }
+    async function read() {
+      await st.send(["user", "qry", "rdb"], { color: C.req, label: "GET" });
+      const stale = rv < wv;
+      await st.send(["rdb", "qry", "user"], { color: stale ? C.warn : C.ok, label: rprice + "k" });
+      st.log(stale ? B(`🟠 Đọc được ${rprice}k (v${rv}) trong khi giá mới là ${price}k (v${wv}): read model chưa kịp đồng bộ`, `🟠 Read ${rprice}k (v${rv}) while the new price is ${price}k (v${wv}): read model not yet synced`) : B(`✅ Đọc được giá mới nhất ${rprice}k`, `✅ Read the latest price ${rprice}k`), stale ? "warn" : "ok");
+    }
+    ui.on("w", write); ui.on("r", read);
+    ui.on("lag", () => { lag = lag === 300 ? 4000 : 300; draw(); st.log(lag > 1000 ? B("🐢 Độ trễ đồng bộ 4 giây: đọc ngay sau khi ghi sẽ thấy dữ liệu cũ", "🐢 4-second sync lag: reading right after writing returns stale data") : B("⚡ Độ trễ đồng bộ thấp", "⚡ Low sync lag"), "info"); });
+    st.loop(async () => { await write(); await st.wait(500); await read(); await st.wait(700); await read(); await st.wait(1200); });
+  },
+  notes: [
+    { t: B("💡 Ý tưởng", "💡 Idea"), li: [B("Command (ghi) và Query (đọc) dùng model riêng, có thể là DB riêng. Mỗi bên tối ưu theo cách của nó.", "Commands (writes) and queries (reads) use separate models, possibly separate databases, each optimised for its job."), B("Read model được cập nhật bất đồng bộ qua event, nên chỉ nhất quán sau (eventual consistency).", "The read model is updated asynchronously via events, hence eventual consistency.")] },
+    { t: B("✅ Khi nào dùng", "✅ When to use"), li: [B("Đọc nhiều hơn ghi rất nhiều; truy vấn đọc phức tạp (tìm kiếm, lọc, thống kê).", "Reads vastly outnumber writes; complex read queries (search, filters, dashboards)."), B("Không nên dùng cho CRUD đơn giản: thêm độ phức tạp không cần thiết.", "Avoid for plain CRUD: unnecessary complexity.")] },
+    { t: B("🌍 Ví dụ thực tế", "🌍 Real-world"), real: 1, li: [B("Sàn TMĐT: ghi sản phẩm vào PostgreSQL, đồng bộ sang Elasticsearch để tìm kiếm nhanh.", "E-commerce: write products to PostgreSQL, sync to Elasticsearch for fast search."), B("Báo cáo doanh thu đọc từ bảng tổng hợp sẵn thay vì JOIN trên DB giao dịch.", "Revenue dashboards read pre-aggregated tables instead of JOINing the transactional DB.")] },
+    { t: B("📝 Mẹo thi", "📝 Exam tip"), exam: 1, li: [B("CQRS hay đi cùng Event Sourcing; cả hai đều chấp nhận eventual consistency.", "CQRS often pairs with Event Sourcing; both accept eventual consistency.")] },
+  ],
+});
+
+/* ================= Dựng giao diện ================= */
+const STAGES = [];
+const idx = document.getElementById("index"), main = document.getElementById("sims");
+SIMS.forEach((s, i) => {
+  const a = document.createElement("a"); a.href = "#" + s.id; a.style.setProperty("--c", s.c);
+  a.innerHTML = `<b>${s.icon}</b><span>${i + 1}. ${bi(s.title)}</span>`; idx.appendChild(a);
+  const sec = document.createElement("section"); sec.className = "sim"; sec.id = s.id; sec.style.setProperty("--c", s.c);
+  sec.innerHTML = `<div class="num">${String(i + 1).padStart(2, "0")}</div>
+  <div class="simhead"><div class="ico">${s.icon}</div><div><h2>${bi(s.title)}</h2><p>${bi(s.tag)}</p><div class="qa">${s.qa.map((q) => `<span>${q}</span>`).join("")}</div></div></div>
+  <div class="simbody"><div class="left"><div class="stage-col">
+    <div class="stage-wrap"><div class="live"><i></i>LIVE</div></div>
+    <div class="controls">${s.buttons.map((b) => `<button data-b="${b.id}" class="${b.kind}">${bi(b.label)}</button>`).join("")}</div>
+    <div class="sysctl"><span>${bi(B("Tự chạy demo", "Auto demo"))}</span><div class="seg" data-auto><button class="on" data-v="1">ON</button><button data-v="0">OFF</button></div>
+      <span>${bi(B("Tốc độ", "Speed"))}</span><div class="seg" data-speed><button data-v=".5">0.5×</button><button class="on" data-v="1">1×</button><button data-v="2">2×</button></div>
+      <button class="iconbtn" data-pause>⏸</button></div></div>
+    <div class="side"><div class="hud">${s.hud.map(([k, l]) => `<div><b data-stat="${k}">0</b><span>${bi(l)}</span></div>`).join("")}</div>
+    <div class="log"></div></div>
+  </div>
+  <div class="notes">${s.notes.map((n) => `<div class="note ${n.real ? "real" : ""} ${n.exam ? "exam" : ""}"><h4>${bi(n.t)}</h4><ul>${n.li.map((x) => `<li>${bi(x)}</li>`).join("")}</ul></div>`).join("")}</div></div>`;
+  main.appendChild(sec);
+  const st = new Stage(sec, s); STAGES.push(st); st.section = sec;
+  const handlers = {};
+  const ui = { on: (id, fn) => (handlers[id] = fn), fire: (id) => handlers[id] && handlers[id]() };
+  sec.querySelectorAll("[data-b]").forEach((b) => b.addEventListener("click", () => { const f = handlers[b.dataset.b]; if (f) f(); b.animate([{ transform: "scale(.94)" }, { transform: "scale(1)" }], { duration: 220 }); }));
+  sec.querySelector("[data-auto]").addEventListener("click", (e) => { const v = e.target.dataset.v; if (v === undefined) return; st.auto = v === "1"; e.currentTarget.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === e.target)); });
+  sec.querySelector("[data-speed]").addEventListener("click", (e) => { const v = e.target.dataset.v; if (v === undefined) return; st.speed = +v; e.currentTarget.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === e.target)); });
+  sec.querySelector("[data-pause]").addEventListener("click", (e) => { st.paused = !st.paused; e.currentTarget.textContent = st.paused ? "▶" : "⏸"; sec.classList.toggle("paused", st.paused); });
+  s.run(st, ui);
+});
+
+const io = new IntersectionObserver((es) => es.forEach((e) => { const st = STAGES.find((s) => s.section === e.target); st.visible = e.isIntersecting; if (e.isIntersecting) e.target.classList.add("in"); }), { threshold: .08 });
+STAGES.forEach((s) => io.observe(s.section));
+let lastT = performance.now();
+function frame(t) { const dt = Math.min(.05, (t - lastT) / 1000); lastT = t; for (const s of STAGES) if (s.visible && !s.paused && !document.hidden) s.tick(dt); requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+
+/* ngôn ngữ + giao diện */
+function setLang(l) { document.body.dataset.lang = l; document.querySelectorAll("#langSeg button").forEach((b) => b.classList.toggle("on", b.dataset.l === l)); try { localStorage.setItem("swd-lang", l); } catch (e) { } }
+document.getElementById("langSeg").addEventListener("click", (e) => e.target.dataset.l && setLang(e.target.dataset.l));
+document.getElementById("darkBtn").addEventListener("click", () => { document.body.classList.toggle("dark"); try { localStorage.setItem("swd392-dark", document.body.classList.contains("dark") ? "1" : "0"); } catch (e) { } });
+try { const l = localStorage.getItem("swd-lang"); if (l) setLang(l); if (localStorage.getItem("swd392-dark") === "1") document.body.classList.add("dark"); } catch (e) { }
+</script>
+</body>
+</html>

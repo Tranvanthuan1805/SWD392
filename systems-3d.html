@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SWD392 – Hệ thống lớn 3D | Big systems in 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
+<style>
+:root{--font:"Be Vietnam Pro","Segoe UI",Roboto,Arial,sans-serif;--c:#7c3aed}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#07061a;color:#ecebff;font-family:var(--font);overflow:hidden}
+a{color:#c4b5fd}
+button{font-family:var(--font);cursor:pointer}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;gap:12px;padding:10px 18px;background:rgba(10,8,30,.72);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08)}
+.brand{font-weight:900;font-size:18px;padding:4px 12px;border-radius:10px;color:#fff;background:linear-gradient(135deg,#7c3aed,#ec4899);text-decoration:none}
+.toplinks{display:flex;gap:6px}
+.toplinks a{font-size:13.5px;font-weight:600;text-decoration:none;padding:6px 12px;border-radius:10px;color:#a19dc4}
+.toplinks a:hover,.toplinks a.on{background:rgba(124,58,237,.22);color:#fff}
+.spacer{flex:1}
+.seg{display:inline-flex;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:3px}
+.seg button{border:none;background:none;padding:6px 11px;border-radius:9px;font-weight:700;font-size:12.5px;color:#a19dc4}
+.seg button.on{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff}
+
+.app{position:fixed;inset:56px 0 0 0;display:grid;grid-template-columns:minmax(0,1fr) 400px}
+.view{position:relative;overflow:hidden}
+#c{display:block;width:100%;height:100%}
+.labels{position:absolute;inset:0;pointer-events:none}
+.lbl{pointer-events:auto;cursor:pointer;text-align:center;white-space:nowrap;padding:5px 11px 6px;border-radius:12px;font-size:12.5px;font-weight:700;line-height:1.25;
+  background:rgba(14,11,38,.82);border:1px solid var(--lc,#7c3aed);box-shadow:0 0 18px -4px var(--lc,#7c3aed);transition:transform .2s,background .2s;transform-origin:bottom center}
+.lbl:hover{transform:scale(1.08);background:rgba(40,25,90,.92)}
+.lbl .ic{font-size:15px;margin-right:4px}
+.lbl small{display:block;font-weight:500;font-size:10.5px;color:#b9b4e6}
+.lbl.down{border-color:#ef4444;box-shadow:0 0 22px -2px #ef4444;animation:blink 1s infinite}
+.zl{font-size:12px;font-weight:800;letter-spacing:.5px;color:var(--lc);text-transform:uppercase;padding:3px 10px;border-radius:8px;background:rgba(7,6,26,.6);border:1px dashed var(--lc);pointer-events:none}
+@keyframes blink{50%{opacity:.55}}
+
+.caption{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);max-width:min(760px,90%);padding:12px 20px;border-radius:16px;text-align:center;
+  background:rgba(12,9,34,.78);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);font-size:15px;font-weight:600;box-shadow:0 20px 40px -20px #000;transition:opacity .4s}
+.caption .en{color:#a8a3d6;font-weight:500;font-size:13px}
+.viewbtns{position:absolute;left:16px;top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.viewbtns button{background:rgba(14,11,38,.75);color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:7px 11px;font-size:12.5px;font-weight:700;backdrop-filter:blur(8px)}
+.viewbtns button:hover{background:rgba(124,58,237,.5)}
+.hint{position:absolute;right:16px;top:14px;font-size:11.5px;color:#8f8ab8;background:rgba(14,11,38,.6);padding:6px 10px;border-radius:10px}
+
+.side{overflow-y:auto;background:linear-gradient(180deg,#120f2b,#0d0b22);border-left:1px solid rgba(255,255,255,.08);padding:16px 16px 40px}
+.side h3{margin:16px 0 8px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:#a19dc4}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tabs button{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#fff;border-radius:14px;padding:10px 6px;font-weight:800;font-size:13px;transition:.25s}
+.tabs button .ti{display:block;font-size:22px}
+.tabs button.on{background:linear-gradient(135deg,var(--sc),color-mix(in srgb,var(--sc) 50%,#000));border-color:transparent;box-shadow:0 10px 24px -10px var(--sc)}
+.intro{margin-top:12px;font-size:13.5px;line-height:1.6;color:#d6d3f5;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.scen{display:flex;flex-direction:column;gap:8px}
+.scen button{text-align:left;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#fff;border-radius:14px;padding:10px 12px;font-weight:700;font-size:13.5px;transition:.2s;line-height:1.35}
+.scen button:hover{background:color-mix(in srgb,var(--sc) 30%,transparent);transform:translateX(4px)}
+.scen button.danger{border-color:rgba(239,68,68,.45)}
+.scen button.okb{border-color:rgba(16,185,129,.45)}
+.scen button .en{font-size:11.5px}
+.autorow{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#a19dc4;margin-top:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats div{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.stats b{display:block;font-size:20px;font-weight:900;color:var(--sc);font-variant-numeric:tabular-nums}
+.stats span{font-size:11.5px;color:#a19dc4}
+.log{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:hidden}
+.log div{font-size:12.8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border-left:3px solid var(--k,#7c3aed);animation:lin .4s ease}
+.log .en{color:#9f9ac9}
+@keyframes lin{from{opacity:0;transform:translateX(-10px)}}
+.info{padding:14px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--ic,#7c3aed) 22%,transparent),rgba(255,255,255,.03));border:1px solid color-mix(in srgb,var(--ic,#7c3aed) 45%,transparent)}
+.info h4{margin:0 0 6px;font-size:16px}
+.info p{margin:6px 0;font-size:13.5px;line-height:1.6;color:#dcd9f7}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips span{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.src{font-size:12px;color:#8f8ab8;line-height:1.6}
+.src a{display:block}
+.en{display:block}
+body[data-lang="vi"] .en{display:none!important}
+body[data-lang="en"] .vi{display:none!important}
+body[data-lang="en"] .en{display:inline;color:inherit!important;font-size:inherit!important}
+.lbl .en{display:block;font-size:10.5px;color:#b9b4e6;font-weight:500}
+body[data-lang="both"] .lbl small .en{display:none}
+body[data-lang="en"] .lbl .en{display:inline}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;color:#a19dc4}
+@media(max-width:900px){html,body{overflow:auto}.app{position:static;display:block;margin-top:56px}.view{height:62vh}.toplinks{display:none}}
+</style>
+</head>
+<body data-lang="both">
+<div class="topbar">
+  <a class="brand" href="index.html">SWD392</a>
+  <nav class="toplinks"><a href="index.html">📚 Tổng quan</a><a href="lab.html">🧪 Phòng mô phỏng</a><a href="systems-3d.html" class="on">🌐 Hệ thống lớn 3D</a></nav>
+  <div class="spacer"></div>
+  <div class="seg" id="langSeg"><button data-l="both" class="on">VI + EN</button><button data-l="vi">VI</button><button data-l="en">EN</button></div>
+</div>
+
+<div class="app">
+  <div class="view" id="view">
+    <canvas id="c"></canvas>
+    <div class="loading" id="loading">Đang dựng mô hình 3D… / Building 3D scene…</div>
+    <div class="viewbtns">
+      <button id="camHome">🎥 <span class="vi">Toàn cảnh</span><span class="en">Overview</span></button>
+      <button id="camTour">🧭 <span class="vi">Tham quan từng thành phần</span><span class="en">Guided tour</span></button>
+      <button id="camSpin">🔄 <span class="vi">Tự xoay</span><span class="en">Auto-rotate</span></button>
+    </div>
+    <div class="hint"><span class="vi">Kéo để xoay · Cuộn để zoom · Bấm vào thành phần để xem giải thích</span><span class="en">Drag to orbit · Scroll to zoom · Click a component for details</span></div>
+    <div class="caption" id="caption"></div>
+  </div>
+  <aside class="side" id="side">
+    <div class="tabs" id="tabs"></div>
+    <div class="intro" id="intro"></div>
+    <h3>🎬 <span class="vi">Kịch bản mô phỏng</span><span class="en">Scenarios</span></h3>
+    <div class="scen" id="scen"></div>
+    <div class="autorow"><span class="vi">Tự chạy demo</span><span class="en">Auto demo</span><div class="seg" id="autoSeg"><button class="on" data-v="1">ON</button><button data-v="0">OFF</button></div>
+      <span class="vi">Tốc độ</span><span class="en">Speed</span><div class="seg" id="spdSeg"><button data-v=".5">0.5×</button><button class="on" data-v="1">1×</button><button data-v="2">2×</button></div></div>
+    <h3>📊 <span class="vi">Chỉ số trực tiếp</span><span class="en">Live metrics</span></h3>
+    <div class="stats" id="stats"></div>
+    <h3>🔍 <span class="vi">Thành phần đang xem</span><span class="en">Selected component</span></h3>
+    <div class="info" id="info"></div>
+    <h3>📜 <span class="vi">Diễn biến</span><span class="en">What's happening</span></h3>
+    <div class="log" id="log"></div>
+    <h3>📚 <span class="vi">Nguồn &amp; lưu ý</span><span class="en">Sources &amp; notes</span></h3>
+    <div class="src" id="src"></div>
+  </aside>
+</div>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/OrbitControls.js";
+import { CSS2DRenderer, CSS2DObject } from "three/addons/CSS2DRenderer.js";
+
+const B = (vi, en) => ({ vi, en });
+const bi = (o) => typeof o === "string" ? o : `<span class="vi">${o.vi}</span><span class="en">${o.en}</span>`;
+const $ = (s) => document.querySelector(s);
+
+/* ======================= DỮ LIỆU CÁC HỆ THỐNG ======================= */
+const SYSTEMS = {
+  facebook: {
+    icon: "👍", color: "#3b82f6", name: B("Facebook", "Facebook"),
+    intro: B("Mạng xã hội với tải <b>đọc nhiều hơn ghi rất nhiều</b>: mỗi lần mở News Feed cần hàng trăm mẩu dữ liệu (bài viết, like, bình luận, bạn bè). Mô hình 4 tầng: <b>Web (stateless) → Services → Cache (TAO) → Storage (MySQL shard)</b>.",
+      "A social network with a <b>read-dominated</b> workload: each News Feed load needs hundreds of data items (posts, likes, comments, friends). Four tiers: <b>Web (stateless) → Services → Cache (TAO) → Storage (sharded MySQL)</b>."),
+    zones: [{ x: -2, z: -2, w: 62, d: 30, label: B("Vùng chính (Region A)", "Primary region (A)"), color: "#3b82f6" }, { x: 18, z: -24, w: 22, d: 10, label: B("Vùng khác (Region B)", "Other region (B)"), color: "#a855f7" }],
+    nodes: [
+      { id: "users", type: "users", pos: [-30, 2], icon: "🌍", label: B("Người dùng", "Users"), sub: B("điện thoại, web", "mobile, web"),
+        info: B("Người dùng khắp thế giới. Phần lớn thao tác là <b>đọc</b> (lướt feed, xem ảnh), ít hơn nhiều là <b>ghi</b> (đăng bài, like).", "Users worldwide. Most actions are <b>reads</b> (scrolling, viewing photos); far fewer are <b>writes</b> (posting, liking)."), tags: ["Read-heavy workload"] },
+      { id: "edge", type: "cdn", pos: [-20, -10], icon: "📡", label: B("Edge / CDN", "Edge / CDN"), sub: B("ảnh, video, file tĩnh", "photos, video, static"),
+        info: B("Ảnh và file tĩnh được phát từ máy chủ biên gần người dùng, nên giảm độ trễ và giảm tải cho data center.", "Photos and static files are served from edge servers close to users, cutting latency and offloading the data center."), tags: ["Performance: multiple copies of data", "CDN"] },
+      { id: "lb", type: "gateway", pos: [-19, 4], icon: "⚖️", label: B("Load Balancer", "Load Balancer"), sub: B("phân phối request", "spreads requests"),
+        info: B("Phân phối request tới hàng nghìn web server; tự loại server lỗi qua health check.", "Spreads requests across thousands of web servers and drops unhealthy ones via health checks."), tags: ["Availability: redundancy", "Ping/Echo", "Scale out"] },
+      { id: "web", type: "cluster", count: 9, pos: [-7, 4], icon: "🖥️", label: B("Web tier", "Web tier"), sub: B("stateless", "stateless"),
+        info: B("Web server <b>stateless</b>: không giữ trạng thái người dùng, nên thêm hoặc bớt máy tùy ý và request nào tới máy nào cũng được. Nhiệm vụ: gom dữ liệu từ các tầng dưới để dựng trang.", "<b>Stateless</b> web servers: they hold no user state, so machines can be added or removed freely and any request can hit any machine. They gather data from lower tiers to build the page."), tags: ["Stateless", "Horizontal scaling", "Layered"] },
+      { id: "svc", type: "cluster", count: 4, color: "#a855f7", pos: [-7, -10], icon: "🧠", label: B("Services tier", "Services tier"), sub: B("News Feed, Search, Ads…", "News Feed, Search, Ads…"),
+        info: B("Các dịch vụ chuyên biệt như xếp hạng News Feed, tìm kiếm, quảng cáo. Web tier gọi chúng để lấy kết quả đã xử lý.", "Specialised services such as News Feed ranking, search and ads. The web tier calls them for processed results."), tags: ["Service-oriented", "Separation of concerns"] },
+      { id: "tao", type: "cache", count: 6, pos: [6, 4], icon: "⚡", label: B("TAO followers", "TAO followers"), sub: B("cache đồ thị xã hội", "social-graph cache"),
+        info: B("<b>TAO</b> là kho dữ liệu đồ thị (objects + associations) do Facebook tự xây, tối ưu cho đọc. Tầng <b>follower</b> phục vụ phần lớn lượt đọc từ RAM; miss hoặc ghi sẽ được chuyển lên leader.", "<b>TAO</b> is Facebook's home-built graph store (objects + associations), optimised for reads. The <b>follower</b> tier serves most reads from RAM; misses and writes are forwarded to the leader."), tags: ["Cache", "Read-optimised", "Eventual consistency"] },
+      { id: "leader", type: "cache", count: 2, color: "#f97316", pos: [16, 4], icon: "👑", label: B("TAO leader", "TAO leader"), sub: B("làm việc với MySQL", "talks to MySQL"),
+        info: B("Tầng <b>leader</b> nhận các lượt đọc bị miss và các lượt ghi từ followers, rồi đọc/ghi xuống MySQL. Gom request về một chỗ giúp tránh dồn tải (thundering herd) lên DB.", "The <b>leader</b> tier receives read misses and writes from followers and reads/writes MySQL. Funnelling requests through it protects the DB from a thundering herd."), tags: ["Indirection", "Protect DB"] },
+      { id: "mysql", type: "db", count: 4, pos: [26, 4], icon: "🛢️", label: B("MySQL (shards)", "MySQL (shards)"), sub: B("lưu trữ bền vững", "durable storage"),
+        info: B("Dữ liệu được chia thành nhiều <b>shard</b>, mỗi shard là một MySQL database logic. MySQL đảm nhận lưu trữ lâu dài; phần lớn lượt đọc không chạm tới đây nhờ cache.", "Data is split into many <b>shards</b>, each a logical MySQL database. MySQL provides durable storage; most reads never reach it thanks to caching."), tags: ["Sharding", "Persistence"] },
+      { id: "rleader", type: "cache", count: 2, color: "#a855f7", pos: [12, -24], icon: "⚡", label: B("TAO (vùng B)", "TAO (region B)"), sub: B("cache bản sao", "replica cache"),
+        info: B("Vùng khác có TAO và MySQL bản sao để phục vụ người dùng ở gần. Dữ liệu được sao chép <b>bất đồng bộ</b>, nên có thể lệch trong thời gian ngắn (eventual consistency).", "Another region runs TAO and MySQL replicas to serve nearby users. Data is replicated <b>asynchronously</b>, so it can briefly lag (eventual consistency)."), tags: ["Geo-replication", "CAP: AP-leaning"] },
+      { id: "rmysql", type: "db", count: 2, color: "#a855f7", pos: [24, -24], icon: "🛢️", label: B("MySQL replica", "MySQL replica"), sub: B("vùng B", "region B"),
+        info: B("Bản sao MySQL ở vùng B, nhận thay đổi từ vùng chính qua cơ chế replication.", "MySQL replicas in region B, receiving changes from the primary region via replication."), tags: ["Replication"] },
+    ],
+    edges: [["users", "edge"], ["users", "lb"], ["lb", "web"], ["web", "svc"], ["web", "tao"], ["svc", "tao"], ["tao", "leader"], ["leader", "mysql"], ["leader", "rleader"], ["mysql", "rmysql"], ["rleader", "rmysql"]],
+    stats: [["req", B("Request", "Requests")], ["hit", B("Cache hit", "Cache hit")], ["db", B("Lượt chạm MySQL", "MySQL hits")], ["err", B("Lỗi", "Errors")]],
+    scenarios: [
+      { id: "feed", icon: "📰", label: B("Mở News Feed (luồng đọc)", "Open News Feed (read path)") },
+      { id: "like", icon: "👍", label: B("Like / bình luận (luồng ghi)", "Like / comment (write path)") },
+      { id: "peak", icon: "🔥", label: B("Giờ cao điểm: tải ×10", "Peak hour: 10× load"), kind: "danger" },
+      { id: "kill", icon: "💥", label: B("Sập 1 web server", "Kill one web server"), kind: "danger" },
+      { id: "split", icon: "✂️", label: B("Đứt kết nối giữa 2 vùng", "Cut link between regions"), kind: "danger" },
+      { id: "heal", icon: "🔧", label: B("Khôi phục mọi thứ", "Restore everything"), kind: "okb" },
+    ],
+    sources: [["Facebook Engineering – TAO: The power of the graph (2013)", "https://engineering.fb.com/2013/06/25/core-data/tao-the-power-of-the-graph/"], ["USENIX ATC '13 – TAO: Facebook's Distributed Data Store for the Social Graph", "https://www.usenix.org/system/files/conference/atc13/atc13-bronson.pdf"]],
+  },
+
+  netflix: {
+    icon: "🎬", color: "#e50914", name: B("Netflix", "Netflix"),
+    intro: B("Netflix chạy trên <b>hai \"đám mây\"</b>: <b>AWS</b> lo mọi thứ trước khi bấm Play (đăng nhập, trang chủ, gợi ý) bằng hàng nghìn <b>microservice</b>; <b>Open Connect</b> là CDN riêng đặt máy chủ ngay trong nhà mạng (ISP) để phát video.",
+      "Netflix runs on <b>two \"clouds\"</b>: <b>AWS</b> handles everything before you press Play (login, home page, recommendations) with thousands of <b>microservices</b>; <b>Open Connect</b> is its own CDN, placing servers inside ISPs to stream video."),
+    zones: [{ x: 0, z: -9, w: 58, d: 26, label: B("AWS: Control plane", "AWS: Control plane"), color: "#f59e0b" }, { x: -12, z: 14, w: 34, d: 11, label: B("Open Connect: Data plane (trong ISP)", "Open Connect: Data plane (inside ISPs)"), color: "#e50914" }],
+    nodes: [
+      { id: "dev", type: "users", pos: [-31, 2], icon: "📺", label: B("Thiết bị", "Devices"), sub: B("TV, điện thoại, web", "TV, mobile, web"),
+        info: B("Smart TV, điện thoại, trình duyệt. Mọi lệnh duyệt phim đi vào AWS; còn dữ liệu video đi từ Open Connect.", "Smart TVs, phones, browsers. Browsing calls go to AWS; video bytes come from Open Connect."), tags: ["Client"] },
+      { id: "zuul", type: "gateway", pos: [-18, -6], icon: "🚪", label: B("Zuul", "Zuul"), sub: B("API Gateway", "API Gateway"),
+        info: B("<b>Zuul</b> là API gateway của Netflix: cửa vào cho request từ thiết bị, lo định tuyến, xác thực ở biên, bảo vệ hệ thống phía sau.", "<b>Zuul</b> is Netflix's API gateway: the front door for device requests, handling routing, edge authentication and protection of the backend."), tags: ["API Gateway", "Security: limit exposure"] },
+      { id: "eureka", type: "registry", pos: [-18, -18], icon: "📇", label: B("Eureka", "Eureka"), sub: B("service discovery", "service discovery"),
+        info: B("<b>Eureka</b>: service tự đăng ký địa chỉ; gateway và service khác tra cứu để gọi nhau mà không cần hard-code IP.", "<b>Eureka</b>: services register their addresses; the gateway and other services look them up instead of hard-coding IPs."), tags: ["Service discovery", "Interoperability"] },
+      { id: "profile", type: "service", pos: [-5, -17], icon: "👤", label: B("Profile", "Profile"), sub: B("microservice", "microservice"),
+        info: B("Một microservice quản lý hồ sơ người xem. Mỗi service nhỏ, triển khai và scale độc lập.", "A microservice managing viewer profiles. Each service is small and deploys/scales independently."), tags: ["Microservices"] },
+      { id: "reco", type: "service", color: "#a855f7", pos: [-5, -9], icon: "✨", label: B("Recommendation", "Recommendation"), sub: B("gợi ý cá nhân", "personalised rows"),
+        info: B("Trả về các hàng phim gợi ý cho từng người. Kết quả thường được tính trước và đặt sẵn trong cache để đọc nhanh.", "Returns personalised rows of titles. Results are often precomputed and placed in cache for fast reads."), tags: ["Microservices", "Precompute + cache"] },
+      { id: "play", type: "service", color: "#10b981", pos: [-5, -1], icon: "▶️", label: B("Playback", "Playback"), sub: B("chọn luồng & máy phát", "picks stream & server"),
+        info: B("Khi bấm Play: kiểm tra quyền xem, chọn định dạng phù hợp thiết bị và chỉ định máy chủ Open Connect gần nhất để thiết bị tải video.", "On Play: checks entitlement, picks the right encoding for the device and points it at the nearest Open Connect server."), tags: ["Microservices"] },
+      { id: "evcache", type: "cache", count: 4, pos: [8, -14], icon: "⚡", label: B("EVCache", "EVCache"), sub: B("cache phân tán (Memcached)", "distributed cache (Memcached)"),
+        info: B("<b>EVCache</b> là cache phân tán Netflix xây trên Memcached, dùng để cache trang chủ, gợi ý cá nhân… giúp độ trễ thấp.", "<b>EVCache</b> is Netflix's distributed cache built on Memcached, used for home pages, personal recommendations and more to keep latency low."), tags: ["Cache-aside", "Performance"] },
+      { id: "cass", type: "db", count: 3, pos: [18, -14], icon: "🗃️", label: B("Cassandra", "Cassandra"), sub: B("NoSQL phân tán", "distributed NoSQL"),
+        info: B("Cơ sở dữ liệu NoSQL phân tán, chịu ghi lớn và sẵn sàng cao. Nhiều service Netflix dùng làm kho chính.", "A distributed NoSQL database built for heavy writes and high availability; many Netflix services use it as their primary store."), tags: ["AP-leaning", "Scalability"] },
+      { id: "kafka", type: "queue", pos: [8, -3], icon: "📨", label: B("Kafka", "Kafka"), sub: B("luồng sự kiện", "event streams"),
+        info: B("Mọi sự kiện (bấm play, tạm dừng, lỗi, log) được đẩy vào Kafka để các hệ thống phía sau xử lý bất đồng bộ.", "Every event (play, pause, errors, logs) is pushed into Kafka so downstream systems process it asynchronously."), tags: ["Event-driven", "Publish-Subscribe"] },
+      { id: "data", type: "cluster", count: 4, color: "#06b6d4", pos: [19, -3], icon: "🧮", label: B("Data platform", "Data platform"), sub: B("tính toán gợi ý", "computes recommendations"),
+        info: B("Hệ thống xử lý dữ liệu lớn đọc từ Kafka, huấn luyện và tính toán gợi ý, rồi đẩy kết quả lên cache cho Recommendation service.", "Big-data processing reads from Kafka, trains and computes recommendations, then publishes results to cache for the Recommendation service."), tags: ["Pipe-and-Filter", "Batch/stream processing"] },
+      { id: "s3", type: "db", count: 2, color: "#f59e0b", pos: [24, 8], icon: "🎞️", label: B("Kho video gốc", "Origin storage"), sub: B("bản mã hóa sẵn", "pre-encoded files"),
+        info: B("Kho lưu các bản video đã mã hóa sẵn ở nhiều độ phân giải. Từ đây video được đẩy xuống các máy Open Connect.", "Stores pre-encoded video files at many resolutions. From here, video is pushed down to Open Connect appliances."), tags: ["Origin"] },
+      { id: "oca1", type: "cdn", pos: [-22, 14], icon: "📦", label: B("Open Connect (ISP A)", "Open Connect (ISP A)"), sub: B("máy phát video", "video appliance"),
+        info: B("<b>Open Connect Appliance</b>: máy chủ của Netflix đặt ngay trong mạng nhà cung cấp internet. Video đi một quãng ngắn tới người xem nên nhanh và rẻ hơn.", "<b>Open Connect Appliance</b>: Netflix servers placed inside ISP networks, so video travels a short distance to viewers: faster and cheaper."), tags: ["CDN", "Performance", "Availability"] },
+      { id: "oca2", type: "cdn", pos: [-4, 14], icon: "📦", label: B("Open Connect (ISP B)", "Open Connect (ISP B)"), sub: B("máy phát video", "video appliance"),
+        info: B("Một máy Open Connect khác ở nhà mạng khác. Nếu một máy lỗi, thiết bị có thể chuyển sang máy khác.", "Another Open Connect appliance in a different ISP. If one fails, the device can switch to another."), tags: ["Redundancy"] },
+    ],
+    edges: [["dev", "zuul"], ["zuul", "eureka"], ["zuul", "profile"], ["zuul", "reco"], ["zuul", "play"], ["profile", "evcache"], ["reco", "evcache"], ["evcache", "cass"], ["play", "cass"], ["zuul", "kafka"], ["kafka", "data"], ["data", "evcache"], ["s3", "oca1"], ["s3", "oca2"], ["oca1", "dev"], ["oca2", "dev"], ["profile", "eureka"], ["reco", "eureka"], ["play", "eureka"]],
+    stats: [["req", B("API request", "API requests")], ["stream", B("Luồng video", "Video streams")], ["ev", B("Sự kiện vào Kafka", "Events to Kafka")], ["fb", B("Fallback", "Fallbacks")]],
+    scenarios: [
+      { id: "home", icon: "🏠", label: B("Mở trang chủ", "Open home page") },
+      { id: "play", icon: "▶️", label: B("Bấm Play (xem phim)", "Press Play (watch)") },
+      { id: "events", icon: "📊", label: B("Sự kiện xem → gợi ý mới", "Viewing events → new recs") },
+      { id: "recofail", icon: "💥", label: B("Recommendation bị lỗi", "Recommendation fails"), kind: "danger" },
+      { id: "ocafail", icon: "📦", label: B("Máy Open Connect A hỏng", "Open Connect A fails"), kind: "danger" },
+      { id: "fill", icon: "🌙", label: B("Đêm: đẩy phim mới xuống OCA", "Night: push new titles to OCAs"), kind: "okb" },
+      { id: "heal", icon: "🔧", label: B("Khôi phục mọi thứ", "Restore everything"), kind: "okb" },
+    ],
+    sources: [["Netflix TechBlog", "https://netflixtechblog.com/"], ["Netflix Open Connect", "https://openconnect.netflix.com/"]],
+  },
+
+  flash: {
+    icon: "🛒", color: "#f97316", name: B("Flash sale 0h", "Flash sale"),
+    intro: B("<b>Mô hình minh họa chung</b> cho một sàn TMĐT ngày siêu sale (không mô tả công ty cụ thể). Hàng trăm nghìn người bấm \"Mua\" cùng lúc cho 100 sản phẩm: cần <b>rate limiting, trừ kho nguyên tử trên Redis, hàng đợi bất đồng bộ</b> và Saga khi thanh toán lỗi.",
+      "<b>A generic illustration</b> of an e-commerce mega-sale (not any specific company). Hundreds of thousands hit \"Buy\" at once for 100 items: you need <b>rate limiting, atomic stock decrement in Redis, async queues</b>, and a Saga when payment fails."),
+    zones: [{ x: 2, z: 0, w: 58, d: 30, label: B("Hệ thống TMĐT (minh họa)", "E-commerce system (illustrative)"), color: "#f97316" }],
+    nodes: [
+      { id: "crowd", type: "users", big: 1, pos: [-31, 2], icon: "👥", label: B("Người mua", "Shoppers"), sub: B("cùng bấm lúc 0h", "all click at midnight"),
+        info: B("Lượng truy cập tăng đột biến hàng chục lần trong vài giây khi mở sale.", "Traffic spikes tens of times within seconds when the sale opens."), tags: ["Traffic spike"] },
+      { id: "cdn", type: "cdn", pos: [-21, -11], icon: "🌍", label: B("CDN", "CDN"), sub: B("trang sản phẩm, ảnh", "product page, images"),
+        info: B("Trang sản phẩm và ảnh được phục vụ từ CDN; chỉ nút \"Mua\" mới đi vào hệ thống lõi.", "Product pages and images come from the CDN; only the \"Buy\" click reaches the core system."), tags: ["Performance", "Reduce demand"] },
+      { id: "gw", type: "gateway", pos: [-18, 4], icon: "🚦", label: B("Gateway + Rate limiter", "Gateway + Rate limiter"), sub: B("giới hạn request/giây", "caps requests/sec"),
+        info: B("Chỉ cho một lượng request mỗi giây đi qua; phần dư nhận lỗi 429 \"thử lại sau\" thay vì làm sập hệ thống.", "Lets only so many requests per second through; the excess gets 429 \"try again\" instead of crashing the system."), tags: ["Performance tactic: limit event response", "Availability"] },
+      { id: "order", type: "cluster", count: 6, pos: [-6, 4], icon: "🧾", label: B("Order service", "Order service"), sub: B("nhận đơn", "accepts orders"),
+        info: B("Nhận yêu cầu mua, kiểm tra và trừ kho trên Redis, sau đó đẩy đơn vào hàng đợi rồi trả lời ngay \"đang xử lý\".", "Accepts buy requests, checks and decrements stock in Redis, enqueues the order and immediately replies \"processing\"."), tags: ["Stateless", "Scale out"] },
+      { id: "redis", type: "cache", count: 1, pos: [5, -9], icon: "🔢", label: B("Redis: tồn kho", "Redis: stock"), sub: B("DECR nguyên tử", "atomic DECR"),
+        info: B("Đếm tồn kho trong RAM bằng lệnh nguyên tử (DECR), tránh bán quá số lượng (overselling) khi hàng nghìn request tới cùng lúc, nhanh hơn nhiều so với khóa dòng trong DB.", "Stock is counted in RAM with an atomic command (DECR), preventing overselling when thousands of requests collide, far faster than DB row locks."), tags: ["Concurrency", "Performance"] },
+      { id: "mq", type: "queue", pos: [6, 8], icon: "📨", label: B("Message queue", "Message queue"), sub: B("san phẳng đỉnh tải", "load leveling"),
+        info: B("Đơn hợp lệ xếp hàng ở đây; worker xử lý dần theo sức của DB. Đỉnh tải được san phẳng, DB không bị dồn.", "Valid orders wait here; workers drain them at the DB's pace. The spike is flattened and the DB isn't overwhelmed."), tags: ["Asynchronous", "Load leveling"] },
+      { id: "worker", type: "cluster", count: 4, color: "#06b6d4", pos: [17, 8], icon: "⚙️", label: B("Order workers", "Order workers"), sub: B("ghi đơn, gọi thanh toán", "persist, call payment"),
+        info: B("Lấy đơn từ queue, ghi vào DB và điều phối thanh toán (Saga). Thanh toán lỗi thì hoàn lại tồn kho.", "Take orders from the queue, persist them and orchestrate payment (Saga). If payment fails, stock is returned."), tags: ["Saga orchestration"] },
+      { id: "pay", type: "service", color: "#10b981", pos: [17, -9], icon: "💳", label: B("Payment", "Payment"), sub: B("cổng thanh toán", "payment gateway"),
+        info: B("Gọi cổng thanh toán bên ngoài, có thể chậm hoặc lỗi. Nên có timeout, retry và bước bù trừ.", "Calls an external payment gateway that may be slow or fail. Use timeouts, retries and compensation."), tags: ["Circuit breaker", "Saga"] },
+      { id: "db", type: "db", count: 2, pos: [28, 8], icon: "🛢️", label: B("Order DB", "Order DB"), sub: B("lưu đơn hàng", "stores orders"),
+        info: B("Cơ sở dữ liệu đơn hàng, chỉ nhận tải đã được hàng đợi điều tiết.", "The order database, receiving only queue-regulated load."), tags: ["Persistence"] },
+    ],
+    edges: [["crowd", "cdn"], ["crowd", "gw"], ["gw", "order"], ["order", "redis"], ["order", "mq"], ["mq", "worker"], ["worker", "db"], ["worker", "pay"], ["worker", "redis"]],
+    stats: [["stock", B("Tồn kho", "Stock left")], ["ok", B("Đặt thành công", "Orders accepted")], ["r429", B("Bị giới hạn (429)", "Rate-limited (429)")], ["sold", B("Báo hết hàng", "Sold-out replies")], ["q", B("Đơn trong queue", "Queued orders")], ["comp", B("Hoàn kho (Saga)", "Stock returned (Saga)")]],
+    scenarios: [
+      { id: "open", icon: "⏰", label: B("0h: Mở bán 100 sản phẩm", "Midnight: open sale (100 items)") },
+      { id: "nolimit", icon: "🚫", label: B("Tắt rate limiter (xem chuyện gì xảy ra)", "Disable rate limiter (see what happens)"), kind: "danger" },
+      { id: "dbslow", icon: "🐢", label: B("DB chậm lại", "Database slows down"), kind: "danger" },
+      { id: "payfail", icon: "💳", label: B("Thanh toán lỗi 30%", "30% payment failures"), kind: "danger" },
+      { id: "heal", icon: "🔧", label: B("Khôi phục & nạp lại kho", "Restore & restock"), kind: "okb" },
+    ],
+    sources: [["Mô hình minh họa chung, tổng hợp từ các pattern: Rate limiting, Cache, Queue-based load leveling, Saga.", ""], ["Generic illustration combining: rate limiting, caching, queue-based load leveling, Saga.", ""]],
+  },
+};
+
+/* ======================= ENGINE 3D ======================= */
+const view = $("#view"), canvas = $("#c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const labelR = new CSS2DRenderer(); labelR.domElement.className = "labels"; view.appendChild(labelR.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x07061a);
+scene.fog = new THREE.Fog(0x07061a, 70, 170);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 600);
+camera.position.set(0, 42, 58);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.47; controls.minDistance = 14; controls.maxDistance = 140; controls.target.set(0, 0, -2);
+controls.autoRotateSpeed = 0.6;
+
+scene.add(new THREE.HemisphereLight(0x8b7cff, 0x0a0820, 0.9));
+const dl = new THREE.DirectionalLight(0xffffff, 1.1); dl.position.set(20, 40, 25); scene.add(dl);
+const grid = new THREE.GridHelper(220, 110, 0x2a2160, 0x16123a); grid.position.y = -0.02; scene.add(grid);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(110, 64), new THREE.MeshBasicMaterial({ color: 0x0b0924, transparent: true, opacity: .6 }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = -0.05; scene.add(floor);
+// sao nền
+{ const g = new THREE.BufferGeometry(), n = 700, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const r = 160 + Math.random() * 80, a = Math.random() * Math.PI * 2, h = Math.random() * 90 + 10; p[i * 3] = Math.cos(a) * r; p[i * 3 + 1] = h; p[i * 3 + 2] = Math.sin(a) * r; } g.setAttribute("position", new THREE.BufferAttribute(p, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x8b80ff, size: .7, transparent: true, opacity: .7 }))); }
+
+const glowTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.25, "rgba(255,255,255,.75)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+
+let world = null; // { group, nodes, edges, packets, waits, token }
+const pickables = [];
+let simSpeed = 1, autoOn = true, now = 0;
+
+function makeLabel(n, color) {
+  const d = document.createElement("div"); d.className = "lbl"; d.style.setProperty("--lc", color);
+  const same = n.label.vi === n.label.en;
+  d.innerHTML = `<span class="ic">${n.icon}</span>${same ? n.label.vi : `<span class="vi">${n.label.vi}</span><span class="en">${n.label.en}</span>`}<small>${n.sub.vi === n.sub.en ? n.sub.vi : bi(n.sub)}</small>`;
+  d.addEventListener("click", (e) => { e.stopPropagation(); select(n.id, true); });
+  return d;
+}
+function stdMat(color, emi = .35) { return new THREE.MeshStandardMaterial({ color: 0x1b1840, emissive: new THREE.Color(color), emissiveIntensity: emi, metalness: .3, roughness: .45 }); }
+function edgesOf(mesh, color) { const l = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), new THREE.LineBasicMaterial({ color, transparent: true, opacity: .9 })); mesh.add(l); return l; }
+
+function buildNode(n, sys) {
+  const color = n.color || ({ users: "#94a3b8", cdn: "#22d3ee", gateway: "#a855f7", cluster: sys.color, cache: "#ef4444", db: "#f59e0b", queue: "#06b6d4", service: sys.color, registry: "#94a3b8" })[n.type] || sys.color;
+  const g = new THREE.Group(); g.position.set(n.pos[0], 0, n.pos[1]);
+  const C = new THREE.Color(color);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(3.1, 3.35, 48), new THREE.MeshBasicMaterial({ color: C, transparent: true, opacity: .7, side: THREE.DoubleSide }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = .05; g.add(ring);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(3.1, 3.3, .3, 48), new THREE.MeshStandardMaterial({ color: 0x15123a, emissive: C, emissiveIntensity: .08 }));
+  base.position.y = -.1; g.add(base);
+  const parts = []; let top = 3;
+  const add = (m) => { g.add(m); parts.push(m); m.userData.node = n.id; pickables.push(m); return m; };
+  switch (n.type) {
+    case "users": {
+      const globe = add(new THREE.Mesh(new THREE.IcosahedronGeometry(n.big ? 2.6 : 2.3, 2), new THREE.MeshBasicMaterial({ color: C, wireframe: true, transparent: true, opacity: .55 })));
+      globe.position.y = 2.6; n.spin = globe;
+      const k = n.big ? 60 : 36, dots = new THREE.InstancedMesh(new THREE.SphereGeometry(.16, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }), k);
+      const m4 = new THREE.Matrix4(); for (let i = 0; i < k; i++) { const a = Math.random() * Math.PI * 2, b = Math.acos(2 * Math.random() - 1), r = (n.big ? 2.6 : 2.3) + .25; m4.setPosition(Math.sin(b) * Math.cos(a) * r, 2.6 + Math.cos(b) * r, Math.sin(b) * Math.sin(a) * r); dots.setMatrixAt(i, m4); }
+      globe.add(dots); dots.position.y = -2.6; top = 5.6; break;
+    }
+    case "cluster": case "cache": {
+      const cnt = n.count || 4, cols = Math.ceil(Math.sqrt(cnt)), sz = n.type === "cache" ? [1.25, .9, 1.25] : [1.1, 1.8, 1.1], gap = 1.55;
+      n.inst = [];
+      for (let i = 0; i < cnt; i++) {
+        const r = Math.floor(i / cols), c = i % cols;
+        const m = add(new THREE.Mesh(new THREE.BoxGeometry(...sz), stdMat(color, n.type === "cache" ? .6 : .35)));
+        const stackY = n.type === "cache" && cnt <= 2 ? i * 1.05 : 0;
+        m.position.set((c - (cols - 1) / 2) * gap, sz[1] / 2 + .1 + stackY, (r - (Math.ceil(cnt / cols) - 1) / 2) * gap + (n.type === "cache" && cnt <= 2 ? -(r - (Math.ceil(cnt / cols) - 1) / 2) * gap : 0));
+        if (n.type === "cache" && cnt <= 2) m.position.x = 0;
+        edgesOf(m, color); n.inst.push(m);
+      }
+      top = n.type === "cache" ? (cnt <= 2 ? cnt * 1.05 + 1.4 : 2.2) : 3; break;
+    }
+    case "db": {
+      const cnt = n.count || 2; n.inst = [];
+      for (let i = 0; i < cnt; i++) {
+        const m = add(new THREE.Mesh(new THREE.CylinderGeometry(.75, .75, 2, 28), stdMat(color, .4)));
+        m.position.set((i - (cnt - 1) / 2) * 1.7, 1.1, 0); edgesOf(m, color); n.inst.push(m);
+        for (let k = 0; k < 2; k++) { const t = new THREE.Mesh(new THREE.TorusGeometry(.76, .04, 6, 28), new THREE.MeshBasicMaterial({ color: C })); t.rotation.x = Math.PI / 2; t.position.y = -.35 + k * .7; m.add(t); }
+      }
+      top = 3.2; break;
+    }
+    case "gateway": {
+      const core = add(new THREE.Mesh(new THREE.OctahedronGeometry(1.3), stdMat(color, .7))); core.position.y = 2.2; edgesOf(core, "#ffffff");
+      const tor = new THREE.Mesh(new THREE.TorusGeometry(2.1, .12, 10, 48), new THREE.MeshBasicMaterial({ color: C })); tor.position.y = 2.2; g.add(tor); n.spin = tor; n.spin2 = core; top = 4.6; break;
+    }
+    case "cdn": {
+      n.inst = [];
+      for (let i = 0; i < 3; i++) { const s = add(new THREE.Mesh(new THREE.SphereGeometry(.75, 20, 16), stdMat(color, .7))); s.position.set(Math.cos(i * 2.1) * 1.3, 1 + i * .45, Math.sin(i * 2.1) * 1.3); n.inst.push(s); }
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 3.2), new THREE.MeshBasicMaterial({ color: C })); pole.position.y = 1.6; g.add(pole); top = 3.8; break;
+    }
+    case "queue": {
+      const body = add(new THREE.Mesh(new THREE.BoxGeometry(5.4, 1.1, 1.6), new THREE.MeshStandardMaterial({ color: 0x15123a, emissive: C, emissiveIntensity: .15, transparent: true, opacity: .55 })));
+      body.position.y = .8; edgesOf(body, color);
+      n.slots = []; for (let i = 0; i < 8; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(.45, .6, 1), new THREE.MeshBasicMaterial({ color: C })); s.position.set(-2.3 + i * .66, .8, 0); s.visible = false; g.add(s); n.slots.push(s); }
+      top = 2.4; break;
+    }
+    case "registry": {
+      const m = add(new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 1.4, 6), stdMat(color, .35))); m.position.y = .8; edgesOf(m, color); top = 2.6; break;
+    }
+    default: { // service
+      const m = add(new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.2, 2.4), stdMat(color, .45))); m.position.y = 1.2; edgesOf(m, color); n.inst = [m]; top = 3.4;
+    }
+  }
+  const lab = new CSS2DObject(makeLabel(n, color)); lab.position.set(0, top + 1.6, 0); g.add(lab);
+  n.g = g; n.labEl = lab.element; n.colorHex = color; n.top = top; n.pulse = 0; n.load = 0; n.down = false; n.downIdx = -1;
+  return g;
+}
+
+function buildZone(z) {
+  const g = new THREE.Group();
+  const shape = new THREE.Shape(); const w = z.w / 2, d = z.d / 2, r = 3;
+  shape.moveTo(-w + r, -d); shape.lineTo(w - r, -d); shape.quadraticCurveTo(w, -d, w, -d + r); shape.lineTo(w, d - r); shape.quadraticCurveTo(w, d, w - r, d); shape.lineTo(-w + r, d); shape.quadraticCurveTo(-w, d, -w, d - r); shape.lineTo(-w, -d + r); shape.quadraticCurveTo(-w, -d, -w + r, -d);
+  const m = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color: new THREE.Color(z.color), transparent: true, opacity: .06, side: THREE.DoubleSide }));
+  m.rotation.x = -Math.PI / 2; m.position.set(z.x, .02, z.z); g.add(m);
+  const pts = shape.getPoints(60).map((p) => new THREE.Vector3(p.x + z.x, .06, -p.y + z.z));
+  const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: new THREE.Color(z.color), dashSize: 1, gapSize: .6, transparent: true, opacity: .7 }));
+  line.computeLineDistances(); g.add(line);
+  const div = document.createElement("div"); div.className = "zl"; div.style.setProperty("--lc", z.color); div.innerHTML = bi(z.label);
+  const lab = new CSS2DObject(div); lab.position.set(z.x - z.w / 2 + 8, .2, z.z + z.d / 2 - 1.5); g.add(lab);
+  return g;
+}
+
+function nodeAnchor(n) { return new THREE.Vector3(n.pos[0], Math.min(2.2, n.top * .5), n.pos[1]); }
+function buildEdge(a, b, color) {
+  const A = nodeAnchor(a), Bv = nodeAnchor(b), mid = A.clone().add(Bv).multiplyScalar(.5);
+  mid.y += A.distanceTo(Bv) * .16 + 1.5;
+  const curve = new THREE.QuadraticBezierCurve3(A, mid, Bv);
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, .06, 6, false), new THREE.MeshBasicMaterial({ color: new THREE.Color(color), transparent: true, opacity: .32 }));
+  return { curve, tube, len: curve.getLength() };
+}
+
+function clearWorld() {
+  if (!world) return;
+  world.token++;
+  world.packets.forEach((p) => { scene.remove(p.spr); p.res(false); });
+  world.waits.forEach((w) => w.r());
+  world.group.traverse((o) => { if (o.isCSS2DObject && o.element.parentNode) o.element.remove(); if (o.geometry) o.geometry.dispose(); });
+  scene.remove(world.group);
+  pickables.length = 0;
+}
+
+function buildWorld(key) {
+  clearWorld();
+  const sys = SYSTEMS[key];
+  const group = new THREE.Group(); scene.add(group);
+  const nodes = {}, edges = {};
+  sys.zones.forEach((z) => group.add(buildZone(z)));
+  sys.nodes.forEach((n0) => { const n = { ...n0 }; nodes[n.id] = n; group.add(buildNode(n, sys)); });
+  sys.edges.forEach(([a, b]) => { const e = buildEdge(nodes[a], nodes[b], sys.color); edges[a + ">" + b] = e; group.add(e.tube); });
+  world = { key, sys, group, nodes, edges, packets: [], waits: [], token: (world ? world.token : 0) + 1 };
+  return world;
+}
+
+function getEdge(a, b) {
+  const e = world.edges[a + ">" + b]; if (e) return { e, rev: false };
+  const r = world.edges[b + ">" + a]; if (r) return { e: r, rev: true };
+  const A = nodeAnchor(world.nodes[a]), Bv = nodeAnchor(world.nodes[b]);
+  const curve = new THREE.LineCurve3(A, Bv); const tmp = { curve, len: curve.getLength() }; world.edges[a + ">" + b] = tmp; return { e: tmp, rev: false };
+}
+
+/* gói tin */
+function flow(path, o = {}) {
+  const w = world;
+  if (!w || !path.every((id) => w.nodes[id])) return Promise.resolve(false);
+  return new Promise((res) => {
+    const mat = new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color(o.color || "#8b5cf6"), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
+    const spr = new THREE.Sprite(mat); const s = (o.size || 1.5) * 1.7; spr.scale.set(s, s, s); scene.add(spr);
+    const p = { path, seg: 0, t: 0, o, res, spr, dwell: 0, w };
+    const st = w.nodes[path[0]]; spr.position.copy(nodeAnchor(st));
+    w.packets.push(p);
+  });
+}
+function killPacket(p, ok) { scene.remove(p.spr); p.spr.material.dispose(); const i = world.packets.indexOf(p); if (i >= 0) world.packets.splice(i, 1); p.res(ok); }
+function burst(pos, color = "#ef4444") {
+  const mat = new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color(color), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
+  const s = new THREE.Sprite(mat); s.position.copy(pos); scene.add(s); const t0 = performance.now();
+  (function an() { const k = (performance.now() - t0) / 700; if (k >= 1) { scene.remove(s); mat.dispose(); return; } const z = 1 + k * 7; s.scale.set(z, z, z); mat.opacity = 1 - k; requestAnimationFrame(an); })();
+}
+function wait(ms) { const w = world; return new Promise((r) => w.waits.push({ t: ms, r })); }
+
+/* trạng thái node */
+function pulse(id) { const n = world.nodes[id]; if (n) n.pulse = 1; }
+function setDown(id, d, idx = -1) {
+  const n = world.nodes[id]; if (!n) return; n.down = d && idx < 0; n.downIdx = d ? idx : -1; n.labEl.classList.toggle("down", d);
+  (n.inst || []).forEach((m, i) => { const bad = d && (idx < 0 || i === idx); m.material.emissive.set(bad ? "#ef4444" : n.colorHex); m.material.emissiveIntensity = bad ? 1 : (n.type === "cache" ? .6 : .35); });
+}
+function setLoad(id, v) { const n = world.nodes[id]; if (!n) return; n.load = Math.max(0, Math.min(1, v)); }
+function setQueue(id, k) { const n = world.nodes[id]; if (!n || !n.slots) return; n.slots.forEach((s, i) => (s.visible = i < Math.min(8, k))); n.labEl.querySelector("small").innerHTML = bi(B(`${k} đang chờ`, `${k} waiting`)); }
+
+/* UI: caption, log, stats */
+let capTimer = 0;
+function say(m, kind = "info") {
+  const cap = $("#caption"); cap.innerHTML = bi(m); cap.style.opacity = 1; capTimer = 6;
+  const log = $("#log"), d = document.createElement("div");
+  d.style.setProperty("--k", { info: "#8b5cf6", ok: "#10b981", bad: "#ef4444", warn: "#f59e0b" }[kind] || "#8b5cf6");
+  d.innerHTML = bi(m); log.prepend(d); while (log.children.length > 8) log.lastChild.remove();
+}
+const statVals = {};
+function stat(k, v) { if (!document.querySelector(`[data-stat="${k}"]`)) return; statVals[k] = v; const e = document.querySelector(`[data-stat="${k}"]`); if (e) e.textContent = v; }
+function inc(k, d = 1) { stat(k, (statVals[k] || 0) + d); }
+
+/* ======================= KỊCH BẢN ======================= */
+const SCRIPTS = {
+  facebook(ctx) {
+    const P = { req: "#60a5fa", ok: "#34d399", data: "#c084fc", bad: "#ef4444", warn: "#fbbf24", img: "#22d3ee" };
+    let hits = 0, total = 0, peak = false, split = false;
+    const hit = (h) => { total++; if (h) hits++; stat("hit", Math.round(hits / total * 100) + "%"); };
+    async function feed(quiet) {
+      inc("req");
+      if (!quiet) say(B("📰 Người dùng mở News Feed: request đi qua Load Balancer tới một web server bất kỳ (stateless)", "📰 A user opens News Feed: the request goes through the Load Balancer to any web server (stateless)"));
+      flow(["users", "edge", "users"], { color: P.img, size: 1.1, speed: 1.4 });
+      const web = world.nodes.web; if (!web || !ctx.ok()) return;
+      if (web.downIdx >= 0 && Math.random() < .2 && !ctx.lbKnows) { const ok = await flow(["users", "lb", "web"], { color: P.req }); burst(nodeAnchor(web)); inc("err"); return; }
+      if (!(await flow(["users", "lb", "web"], { color: P.req }))) return;
+      if (!quiet) say(B("🧠 Web tier gọi News Feed service để chọn và xếp hạng bài viết", "🧠 The web tier asks the News Feed service to select and rank stories"));
+      await flow(["web", "svc"], { color: P.req, size: 1.2 });
+      if (!quiet) say(B("⚡ Lấy hàng trăm object/association (bài, like, bình luận) từ TAO followers. Phần lớn có sẵn trong RAM.", "⚡ Fetching hundreds of objects/associations (posts, likes, comments) from TAO followers. Most are already in RAM."));
+      await Promise.all(Array.from({ length: quiet ? 2 : 6 }, async (_, i) => {
+        await wait(i * 90);
+        await flow(["svc", "tao"], { color: P.data, size: 1 });
+        if (Math.random() < .88) { hit(true); return flow(["tao", "svc"], { color: P.ok, size: 1 }); }
+        hit(false); inc("db");
+        if (!quiet && i === 0) say(B("↘️ Cache miss: follower hỏi TAO leader, leader đọc MySQL rồi điền lại cache", "↘️ Cache miss: the follower asks the TAO leader, which reads MySQL and refills the cache"), "warn");
+        await flow(["tao", "leader", "mysql", "leader", "tao", "svc"], { color: P.warn, size: 1, dwell: .12 });
+      }));
+      await flow(["svc", "web", "lb", "users"], { color: P.ok, size: 1.4 });
+      if (!quiet) say(B("✅ Feed hiển thị. Ảnh tải song song từ Edge/CDN gần người dùng.", "✅ Feed rendered. Photos load in parallel from the nearby Edge/CDN."), "ok");
+    }
+    async function like() {
+      inc("req");
+      say(B("👍 Người dùng bấm Like: đây là thao tác GHI, đi qua web tier tới TAO", "👍 A user taps Like: a WRITE, going through the web tier to TAO"));
+      await flow(["users", "lb", "web", "tao"], { color: P.req });
+      say(B("✍️ Follower chuyển lượt ghi lên leader; leader ghi vào shard MySQL tương ứng rồi cập nhật cache", "✍️ The follower forwards the write to the leader; the leader writes the right MySQL shard and updates cache"));
+      await flow(["tao", "leader", "mysql"], { color: P.data, size: 1.3 }); inc("db");
+      await flow(["mysql", "leader", "tao", "web", "lb", "users"], { color: P.ok });
+      if (split) { say(B("✂️ Liên kết giữa hai vùng đang đứt: vùng B chưa nhận được lượt like này, người dùng ở đó tạm thấy số cũ (AP, eventual consistency)", "✂️ The inter-region link is down: region B hasn't received this like; users there briefly see the old count (AP, eventual consistency)"), "warn"); return; }
+      say(B("🌐 Thay đổi được sao chép BẤT ĐỒNG BỘ sang vùng B. Trong lúc đó người dùng vùng B có thể thấy số like cũ: eventual consistency.", "🌐 The change replicates ASYNCHRONOUSLY to region B. Meanwhile users there may see the old like count: eventual consistency."), "info");
+      await Promise.all([flow(["mysql", "rmysql"], { color: P.data, size: 1.1, speed: .7 }), flow(["leader", "rleader"], { color: P.data, size: 1.1, speed: .7 })]);
+    }
+    ctx.on("feed", () => feed(false));
+    ctx.on("like", like);
+    ctx.on("peak", async () => {
+      if (peak) return; peak = true; say(B("🔥 Giờ cao điểm: lượng request tăng gấp 10. Web tier stateless chỉ cần thêm máy; cache giữ cho MySQL không bị dồn tải.", "🔥 Peak hour: 10× requests. The stateless web tier just adds machines; caching keeps MySQL from being flooded."), "warn");
+      const t0 = now; while (ctx.ok() && now - t0 < 9000) { feed(true); setLoad("web", .5 + Math.random() * .5); await wait(110); }
+      setLoad("web", .15); peak = false; say(B("📉 Tải giảm. Tỉ lệ cache hit cao nên số lượt chạm MySQL tăng rất ít so với số request.", "📉 Load drops. Thanks to a high hit rate, MySQL hits grew far less than requests did."), "ok");
+    });
+    ctx.on("kill", async () => {
+      setDown("web", true, 4); ctx.lbKnows = false;
+      say(B("💥 Một web server chết. Vài request đầu bị lỗi…", "💥 One web server died. The first few requests fail…"), "bad");
+      await wait(2500); ctx.lbKnows = true;
+      say(B("🩺 Health check phát hiện lỗi: Load Balancer ngừng gửi request tới máy đó. Các máy còn lại gánh tải vì chúng stateless.", "🩺 Health checks catch it: the Load Balancer stops routing there. The others absorb the load because they're stateless."), "ok");
+    });
+    ctx.on("split", () => { split = true; setDown("rleader", true); say(B("✂️ Đứt kết nối giữa hai vùng (partition). Vùng B vẫn phục vụ đọc từ dữ liệu nó đang có, chấp nhận dữ liệu cũ thay vì ngừng phục vụ (chọn A trong CAP).", "✂️ Inter-region partition. Region B keeps serving reads from what it has, accepting stale data rather than going offline (choosing A in CAP)."), "bad"); });
+    ctx.on("heal", async () => {
+      setDown("web", false); setDown("rleader", false); ctx.lbKnows = true;
+      if (split) { split = false; say(B("🔗 Kết nối phục hồi: vùng B nhận các thay đổi còn thiếu và hội tụ (converge) về cùng dữ liệu", "🔗 Link restored: region B receives the missing changes and converges"), "ok"); await flow(["leader", "rleader"], { color: "#c084fc", size: 1.3 }); }
+      else say(B("🔧 Mọi thứ đã bình thường", "🔧 All systems normal"), "ok");
+    });
+    ctx.auto(async () => { await feed(false); await wait(900); await feed(true); await wait(500); await like(); await wait(1400); });
+  },
+
+  netflix(ctx) {
+    const P = { req: "#60a5fa", ok: "#34d399", data: "#c084fc", bad: "#ef4444", warn: "#fbbf24", video: "#ff2d55" };
+    let recoDown = false, ocaDown = false, streams = 0;
+    async function home() {
+      inc("req");
+      say(B("🏠 Mở app: thiết bị gọi API qua Zuul (gateway). Zuul hỏi Eureka xem các service đang ở đâu.", "🏠 App opens: the device calls the API via Zuul (gateway). Zuul asks Eureka where services live."));
+      await flow(["dev", "zuul"], { color: P.req });
+      await flow(["zuul", "eureka", "zuul"], { color: "#94a3b8", size: 1, dwell: .05 });
+      say(B("🧩 Nhiều microservice chạy song song: Profile lấy hồ sơ, Recommendation lấy các hàng phim gợi ý từ EVCache", "🧩 Several microservices run in parallel: Profile loads the profile, Recommendation reads personalised rows from EVCache"));
+      await Promise.all([
+        flow(["zuul", "profile", "evcache", "profile", "zuul"], { color: P.data, size: 1.1 }),
+        (async () => {
+          const ok = await flow(["zuul", "reco"], { color: P.data, size: 1.1 });
+          if (!ok) { inc("fb"); say(B("🛟 Recommendation lỗi: trả về fallback (danh sách phim phổ biến chung) thay vì để cả trang chủ trắng. Đây là tinh thần circuit breaker + fallback.", "🛟 Recommendation failed: return a fallback (generic popular titles) instead of a blank home page. That's the circuit breaker + fallback idea."), "warn"); return flow(["zuul", "zuul"], { color: P.warn }); }
+          return flow(["reco", "evcache", "reco", "zuul"], { color: P.data, size: 1.1 });
+        })(),
+      ]);
+      await flow(["zuul", "dev"], { color: P.ok, size: 1.5 });
+      say(B("✅ Trang chủ hiện ra. Toàn bộ phần này chạy trên AWS, chưa có byte video nào được gửi.", "✅ Home page shown. All of this ran on AWS; no video bytes sent yet."), "ok");
+    }
+    async function play() {
+      inc("req");
+      say(B("▶️ Bấm Play: Playback service kiểm tra quyền xem, chọn định dạng hợp thiết bị và chỉ ra máy Open Connect gần nhất", "▶️ Play pressed: Playback checks entitlement, picks the right format and points to the nearest Open Connect server"));
+      await flow(["dev", "zuul", "play", "cass", "play", "zuul", "dev"], { color: P.req, size: 1.2 });
+      const oca = ocaDown ? "oca2" : "oca1";
+      if (ocaDown) say(B("🔀 OCA A đang hỏng nên thiết bị được chỉ sang OCA B: redundancy", "🔀 OCA A is down, so the device is pointed to OCA B: redundancy"), "warn");
+      say(B("🎞️ Video chảy thẳng từ máy Open Connect trong nhà mạng tới TV, không đi qua AWS. Đường ngắn hơn nên nhanh và ít tắc nghẽn.", "🎞️ Video flows straight from the Open Connect box inside the ISP to the TV, not through AWS. A shorter path is faster and less congested."), "ok");
+      streams++; stat("stream", streams);
+      for (let i = 0; i < 26 && ctx.ok(); i++) { flow([oca, "dev"], { color: P.video, size: 1.3, speed: 1.3, dwell: 0 }); await wait(140); }
+      streams--; stat("stream", streams);
+    }
+    async function events() {
+      say(B("📊 Trong lúc xem, thiết bị gửi sự kiện (play, pause, chất lượng…) vào Kafka để xử lý bất đồng bộ", "📊 While watching, the device sends events (play, pause, quality…) into Kafka for async processing"));
+      await Promise.all(Array.from({ length: 5 }, (_, i) => wait(i * 120).then(() => flow(["dev", "zuul", "kafka"], { color: "#06b6d4", size: .9 }).then(() => inc("ev")))));
+      setQueue("kafka", 5);
+      say(B("🧮 Data platform đọc sự kiện, tính lại gợi ý, rồi ghi kết quả vào EVCache để lần mở app sau nhanh hơn", "🧮 The data platform consumes events, recomputes recommendations and writes them to EVCache for the next app launch"));
+      await flow(["kafka", "data"], { color: "#06b6d4", size: 1.2 }); setQueue("kafka", 0);
+      await wait(400); await flow(["data", "evcache"], { color: P.data, size: 1.4 });
+      say(B("✅ Gợi ý đã được cập nhật trong cache", "✅ Recommendations refreshed in cache"), "ok");
+    }
+    async function fill() {
+      say(B("🌙 Giờ thấp điểm: phim mới được đẩy trước từ kho gốc xuống các máy Open Connect, sẵn sàng cho giờ cao điểm hôm sau", "🌙 Off-peak hours: new titles are pushed from origin to Open Connect boxes ahead of tomorrow's peak"), "info");
+      for (let i = 0; i < 12 && ctx.ok(); i++) { flow(["s3", "oca1"], { color: "#fbbf24", size: 1.1, dwell: 0 }); flow(["s3", "oca2"], { color: "#fbbf24", size: 1.1, dwell: 0 }); await wait(180); }
+    }
+    ctx.on("home", home); ctx.on("play", play); ctx.on("events", events); ctx.on("fill", fill);
+    ctx.on("recofail", () => { recoDown = true; setDown("reco", true); say(B("💥 Recommendation service lỗi. Hãy mở trang chủ để xem hệ thống vẫn trả về trang có nội dung nhờ fallback.", "💥 Recommendation service failing. Open the home page to see it still renders thanks to a fallback."), "bad"); });
+    ctx.on("ocafail", () => { ocaDown = true; setDown("oca1", true); say(B("📦 Máy Open Connect A hỏng. Lần bấm Play tiếp theo sẽ được chỉ sang máy B.", "📦 Open Connect A failed. The next Play will be steered to box B."), "bad"); });
+    ctx.on("heal", () => { recoDown = ocaDown = false; setDown("reco", false); setDown("oca1", false); say(B("🔧 Mọi thứ đã bình thường", "🔧 All systems normal"), "ok"); });
+    let k = 0;
+    ctx.auto(async () => { const s = k++ % 4; if (s === 0) await home(); else if (s === 1) await play(); else if (s === 2) await events(); else await fill(); await wait(1200); });
+  },
+
+  flash(ctx) {
+    const P = { req: "#60a5fa", ok: "#34d399", data: "#c084fc", bad: "#ef4444", warn: "#fbbf24" };
+    let stock = 100, limiter = true, dbSlow = false, payFail = 0, queue = 0, tokens = 6, running = false;
+    stat("stock", stock); stat("q", 0);
+    const workerLoop = async () => {
+      for (;;) {
+        if (!ctx.ok()) return;
+        if (queue <= 0) { await wait(200); continue; }
+        queue--; setQueue("mq", queue); stat("q", queue);
+        await flow(["mq", "worker"], { color: P.data, size: 1 });
+        await flow(["worker", "db"], { color: P.data, size: 1, dwell: dbSlow ? 1.2 : .1 });
+        const ok = await flow(["worker", "pay", "worker"], { color: "#10b981", size: 1 });
+        if (Math.random() < payFail) {
+          inc("comp"); stock++; stat("stock", stock);
+          say(B("💳 Thanh toán thất bại: Saga chạy bước bù trừ, hủy đơn và cộng lại 1 sản phẩm vào kho Redis", "💳 Payment failed: the Saga compensates, cancels the order and returns 1 unit to Redis stock"), "warn");
+          await flow(["worker", "redis"], { color: P.warn, size: 1.1 });
+        }
+      }
+    };
+    workerLoop(); workerLoop();
+    (async () => { while (ctx.ok()) { await wait(160); tokens = Math.min(6, tokens + 1); } })();
+    async function buy() {
+      flow(["crowd", "cdn", "crowd"], { color: "#22d3ee", size: .8, speed: 1.6, dwell: 0 });
+      await flow(["crowd", "gw"], { color: P.req, size: .9, speed: 1.3, dwell: 0 });
+      if (limiter && tokens <= 0) { inc("r429"); flow(["gw", "crowd"], { color: P.bad, size: .8, speed: 1.6 }); return; }
+      tokens--;
+      if (!limiter) { setLoad("order", 1); }
+      await flow(["gw", "order", "redis"], { color: P.req, size: 1, dwell: .02 });
+      if (stock <= 0) { inc("sold"); flow(["redis", "order", "gw", "crowd"], { color: P.warn, size: .9, speed: 1.6 }); return; }
+      stock--; stat("stock", stock);
+      await flow(["redis", "order", "mq"], { color: P.ok, size: 1 });
+      queue++; setQueue("mq", queue); stat("q", queue); inc("ok");
+      flow(["order", "gw", "crowd"], { color: P.ok, size: 1, speed: 1.5 });
+      if (stock === 0) say(B("🏁 Hết 100 sản phẩm! Các request sau đó được Redis trả \"hết hàng\" ngay, không chạm DB.", "🏁 All 100 items gone! Later requests get an instant \"sold out\" from Redis without touching the DB."), "warn");
+    }
+    async function open() {
+      if (running) return; running = true;
+      say(B("⏰ 0h00: hàng trăm nghìn người cùng bấm \"Mua\". Trang và ảnh đến từ CDN; chỉ request mua mới vào hệ thống.", "⏰ 00:00: hundreds of thousands hit \"Buy\". Pages and images come from the CDN; only buy requests enter the system."), "warn");
+      await wait(1200);
+      say(B("🚦 Rate limiter chỉ cho một lượng request mỗi giây đi qua; phần dư nhận 429 \"thử lại\" (chấm đỏ) để hệ thống không sập.", "🚦 The rate limiter admits a fixed number per second; the rest get 429 \"retry\" (red dots) so the system survives."));
+      const t0 = now;
+      while (ctx.ok() && now - t0 < 12000) { for (let i = 0; i < 3; i++) buy(); await wait(90); }
+      say(B("🔢 Tồn kho trừ bằng lệnh nguyên tử trên Redis nên không bao giờ bán quá 100. Đơn hợp lệ vào queue, DB ghi dần theo sức.", "🔢 Stock is decremented atomically in Redis, so we never sell more than 100. Valid orders queue up and the DB writes at its own pace."), "ok");
+      setLoad("order", .2); running = false;
+    }
+    ctx.on("open", open);
+    ctx.on("nolimit", () => { limiter = !limiter; say(limiter ? B("🚦 Bật lại rate limiter", "🚦 Rate limiter re-enabled") : B("🚫 Tắt rate limiter: mọi request đều tràn vào Order service. Ngoài đời đây là lúc hệ thống quá tải, chậm hoặc sập.", "🚫 Rate limiter off: every request floods the Order service. In real life this is when systems slow down or crash."), limiter ? "ok" : "bad"); setDown("order", !limiter, 2); });
+    ctx.on("dbslow", () => { dbSlow = true; setDown("db", true, 0); say(B("🐢 DB chậm lại: hàng đợi dài ra nhưng người mua vẫn nhận \"đang xử lý\" ngay. Đó là lợi ích của xử lý bất đồng bộ.", "🐢 DB slows down: the queue grows but shoppers still get \"processing\" instantly. That's the benefit of async processing."), "warn"); });
+    ctx.on("payfail", () => { payFail = .3; setDown("pay", true, 0); say(B("💳 30% giao dịch thanh toán lỗi: theo dõi chỉ số \"Hoàn kho (Saga)\"", "💳 30% of payments fail: watch the \"Stock returned (Saga)\" metric"), "bad"); });
+    ctx.on("heal", () => { dbSlow = false; payFail = 0; limiter = true; stock = 100; stat("stock", stock); ["order", "db", "pay"].forEach((i) => setDown(i, false)); say(B("🔧 Khôi phục và nạp lại 100 sản phẩm", "🔧 Restored and restocked 100 items"), "ok"); });
+    ctx.auto(async () => { if (stock <= 0) { await wait(2500); stock = 100; stat("stock", stock); say(B("📦 Nạp lại kho cho đợt sale tiếp theo", "📦 Restocked for the next wave"), "info"); } await open(); await wait(2000); });
+  },
+};
+
+/* ======================= ĐIỀU KHIỂN ======================= */
+let current = null;
+function loadSystem(key) {
+  const sys = SYSTEMS[key]; current = key;
+  document.documentElement.style.setProperty("--sc", sys.color);
+  document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.k === key));
+  $("#intro").innerHTML = bi(sys.intro);
+  $("#stats").innerHTML = sys.stats.map(([k, l]) => `<div><b data-stat="${k}">0</b><span>${bi(l)}</span></div>`).join("");
+  Object.keys(statVals).forEach((k) => delete statVals[k]);
+  $("#log").innerHTML = ""; $("#caption").innerHTML = "";
+  $("#src").innerHTML = `<p>${bi(B("⚠️ Đây là mô hình <b>đơn giản hóa</b> để học kiến trúc, dựa trên tài liệu kỹ thuật công khai; không phải sơ đồ nội bộ chính xác, số liệu và thời gian chỉ mang tính minh họa.", "⚠️ A <b>simplified</b> teaching model based on public engineering material, not an exact internal diagram; numbers and timing are illustrative."))}</p>` +
+    sys.sources.map(([t, u]) => u ? `<a href="${u}" target="_blank" rel="noopener">↗ ${t}</a>` : `<div>${t}</div>`).join("");
+  const w = buildWorld(key);
+  const handlers = {}; const tok = w.token;
+  const ctx = {
+    ok: () => world && world.token === tok,
+    on: (id, fn) => (handlers[id] = fn),
+    auto: (fn) => { (async () => { while (ctx.ok()) { if (autoOn) { try { await fn(); } catch (e) { console.error(e); await wait(500); } } else await wait(300); } })(); },
+  };
+  $("#scen").innerHTML = sys.scenarios.map((s) => `<button data-s="${s.id}" class="${s.kind || ""}">${s.icon} ${bi(s.label)}</button>`).join("");
+  document.querySelectorAll("#scen button").forEach((b) => b.addEventListener("click", () => { const f = handlers[b.dataset.s]; if (f) f(); }));
+  SCRIPTS[key](ctx);
+  select(sys.nodes[1].id, false);
+  goHome();
+}
+
+function select(id, focus) {
+  const n = world.nodes[id]; if (!n) return;
+  const info = $("#info"); info.style.setProperty("--ic", n.colorHex);
+  info.innerHTML = `<h4>${n.icon} ${bi(n.label)}</h4><p>${bi(n.info)}</p><div class="chips">${(n.tags || []).map((t) => `<span>${t}</span>`).join("")}</div>`;
+  pulse(id);
+  if (focus) { const p = new THREE.Vector3(n.pos[0], 0, n.pos[1]); tweenCam(p.clone().add(new THREE.Vector3(8, 14, 18)), p); if (innerWidth < 900) info.scrollIntoView({ behavior: "smooth" }); }
+}
+
+let camTween = null;
+function tweenCam(pos, target, ms = 1100) { camTween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: target, k: 0, ms }; }
+function goHome() { tweenCam(new THREE.Vector3(0, 42, 58), new THREE.Vector3(0, 0, -2)); }
+$("#camHome").onclick = goHome;
+$("#camSpin").onclick = () => { controls.autoRotate = !controls.autoRotate; };
+$("#camTour").onclick = async () => {
+  const ids = SYSTEMS[current].nodes.map((n) => n.id); const tok = world.token;
+  for (const id of ids) { if (world.token !== tok) return; select(id, true); await new Promise((r) => setTimeout(r, 3200)); }
+  goHome();
+};
+
+/* raycast click */
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(); let downAt = null;
+canvas.addEventListener("pointerdown", (e) => (downAt = [e.clientX, e.clientY]));
+canvas.addEventListener("pointerup", (e) => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
+  const r = canvas.getBoundingClientRect(); mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, camera); const hit = ray.intersectObjects(pickables, false)[0];
+  if (hit) select(hit.object.userData.node, true);
+});
+
+/* tabs */
+$("#tabs").innerHTML = Object.entries(SYSTEMS).map(([k, s]) => `<button data-k="${k}" style="--sc:${s.color}"><span class="ti">${s.icon}</span>${bi(s.name)}</button>`).join("");
+document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => loadSystem(b.dataset.k)));
+$("#autoSeg").addEventListener("click", (e) => { if (!e.target.dataset.v) return; autoOn = e.target.dataset.v === "1"; e.currentTarget.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === e.target)); });
+$("#spdSeg").addEventListener("click", (e) => { if (!e.target.dataset.v) return; simSpeed = +e.target.dataset.v; e.currentTarget.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === e.target)); });
+function setLang(l) { document.body.dataset.lang = l; document.querySelectorAll("#langSeg button").forEach((b) => b.classList.toggle("on", b.dataset.l === l)); try { localStorage.setItem("swd-lang", l); } catch (e) { } }
+$("#langSeg").addEventListener("click", (e) => e.target.dataset.l && setLang(e.target.dataset.l));
+try { const l = localStorage.getItem("swd-lang"); if (l) setLang(l); } catch (e) { }
+
+/* resize */
+function resize() { const r = view.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); labelR.setSize(r.width, r.height); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
+addEventListener("resize", resize); resize();
+
+/* vòng lặp */
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const rdt = Math.min(.05, clock.getDelta()), dt = rdt * simSpeed;
+  if (!document.hidden && world) {
+    now += dt * 1000;
+    for (const w of [...world.waits]) { w.t -= dt * 1000; if (w.t <= 0) { world.waits.splice(world.waits.indexOf(w), 1); w.r(); } }
+    for (const p of [...world.packets]) {
+      if (p.dwell > 0) { p.dwell -= dt; continue; }
+      const a = p.path[p.seg], b = p.path[p.seg + 1];
+      if (b === undefined || a === b) { killPacket(p, true); continue; }
+      const { e, rev } = getEdge(a, b);
+      p.t += dt * 16 * (p.o.speed || 1) / e.len;
+      if (p.t >= 1) {
+        p.seg++; p.t = 0; const n = world.nodes[b]; p.spr.position.copy(nodeAnchor(n)); pulse(b);
+        if (n.down && !p.o.ignoreDown) { burst(nodeAnchor(n)); killPacket(p, false); continue; }
+        if (p.seg >= p.path.length - 1) { killPacket(p, true); continue; }
+        p.dwell = p.o.dwell != null ? p.o.dwell : .08;
+      } else p.spr.position.copy(e.curve.getPointAt(rev ? 1 - p.t : p.t));
+    }
+    const t = performance.now() / 1000;
+    for (const n of Object.values(world.nodes)) {
+      n.pulse = Math.max(0, n.pulse - rdt * 3);
+      const s = 1 + n.pulse * .1; n.g.scale.set(s, s, s);
+      if (n.spin) n.spin.rotation.y += rdt * (n.type === "users" ? .25 : .9);
+      if (n.spin2) n.spin2.rotation.y -= rdt * 1.2;
+      if (n.inst && n.load > 0) n.inst.forEach((m, i) => { if (i !== n.downIdx && !n.down) m.material.emissiveIntensity = .35 + n.load * .9 * (.6 + .4 * Math.sin(t * 6 + i)); });
+    }
+  }
+  if (capTimer > 0) { capTimer -= rdt; if (capTimer <= 0) $("#caption").style.opacity = .0; }
+  if (camTween) {
+    camTween.k += rdt * 1000 / camTween.ms; const k = Math.min(1, camTween.k), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    camera.position.lerpVectors(camTween.p0, camTween.p1, e); controls.target.lerpVectors(camTween.t0, camTween.t1, e); if (k >= 1) camTween = null;
+  }
+  controls.update();
+  renderer.render(scene, camera); labelR.render(scene, camera);
+}
+$("#loading").remove();
+const startKey = (location.hash || "").replace("#", "");
+loadSystem(SYSTEMS[startKey] ? startKey : "facebook");
+addEventListener("hashchange", () => { const k = location.hash.replace("#", ""); if (SYSTEMS[k] && k !== current) loadSystem(k); });
+document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => history.replaceState(null, "", "#" + b.dataset.k)));
+animate();
+</script>
+</body>
+</html>
